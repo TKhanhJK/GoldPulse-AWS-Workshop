@@ -33,6 +33,8 @@ describe('Deployment Documentation & Configuration Consistency Tests', () => {
 
     expect(dockerfile).toContain('ARG PRISMA_SCHEMA=schema.prisma');
     expect(dockerfile).toContain('ENV DOCKER_BUILD=1');
+    expect(dockerfile).toContain('COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public');
+    expect(dockerfile).toContain('HEALTHCHECK');
     expect(dockerfile).toContain('CMD ["node", "apps/web/server.js"]');
     expect(dockerfile).toContain('USER nextjs');
 

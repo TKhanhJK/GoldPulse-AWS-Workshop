@@ -2,9 +2,9 @@ name: GoldPulse CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, aws-workshop]
   pull_request:
-    branches: [main]
+    branches: [main, aws-workshop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

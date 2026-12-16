@@ -4,6 +4,21 @@ export interface SecurityHeaderEntry {
 }
 
 /**
+ * Xác định có bật các header ép HTTPS (HSTS & CSP upgrade-insecure-requests) hay không.
+ * Mặc định bật ở production; có thể đặt ENABLE_HTTPS_HEADERS=false khi chạy EC2 qua HTTP thuần.
+ */
+export function shouldEnforceHttpsHeaders(isProduction = process.env.NODE_ENV === 'production'): boolean {
+  const override = process.env.ENABLE_HTTPS_HEADERS?.trim().toLowerCase();
+  if (override === 'true' || override === '1') {
+    return true;
+  }
+  if (override === 'false' || override === '0') {
+    return false;
+  }
+  return isProduction;
+}
+
+/**
  * Xây dựng Content-Security-Policy phù hợp với Next.js 15, Google Fonts, Recharts SVG và SSE.
  */
 export function buildContentSecurityPolicy(isProduction = process.env.NODE_ENV === 'production'): string {
@@ -25,7 +40,7 @@ export function buildContentSecurityPolicy(isProduction = process.env.NODE_ENV =
     "frame-ancestors 'none'",
   ];
 
-  if (isProduction) {
+  if (shouldEnforceHttpsHeaders(isProduction)) {
     directives.push('upgrade-insecure-requests');
   }
 
@@ -46,7 +61,7 @@ export function getSecurityHeaders(isProduction = process.env.NODE_ENV === 'prod
     { key: 'X-DNS-Prefetch-Control', value: 'on' },
   ];
 
-  if (isProduction) {
+  if (shouldEnforceHttpsHeaders(isProduction)) {
     headers.push({
       key: 'Strict-Transport-Security',
       value: 'max-age=31536000; includeSubDomains',

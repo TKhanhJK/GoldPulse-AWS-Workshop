@@ -66,12 +66,28 @@ export function getJwtSecret(): string {
 }
 
 /**
+ * Xác định cờ Secure cho cookie phiên đăng nhập.
+ * Mặc định bật ở môi trường production; cho phép tắt tường minh qua COOKIE_SECURE=false
+ * khi chạy EC2 qua HTTP thuần (trước khi gắn chứng chỉ TLS/HTTPS).
+ */
+export function resolveAuthCookieSecure(): boolean {
+  const override = process.env.COOKIE_SECURE?.trim().toLowerCase();
+  if (override === 'true' || override === '1') {
+    return true;
+  }
+  if (override === 'false' || override === '0') {
+    return false;
+  }
+  return process.env.NODE_ENV === 'production';
+}
+
+/**
  * Cấu hình cookie phiên đăng nhập chuẩn bảo mật (httpOnly, sameSite, secure ở production)
  */
 export function getAuthCookieOptions(maxAge: number = 7 * 24 * 60 * 60) {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: resolveAuthCookieSecure(),
     path: '/',
     sameSite: 'lax' as const,
     maxAge,

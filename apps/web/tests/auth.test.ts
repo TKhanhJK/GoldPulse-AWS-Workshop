@@ -9,6 +9,7 @@ import {
   getJwtSecret,
   getAuthCookieOptions,
 } from '../lib/auth';
+import { buildContentSecurityPolicy, getSecurityHeaders } from '../lib/security-headers';
 import { PATCH as patchProfile } from '../app/api/auth/profile/route';
 
 describe('User Authentication & Security Layer', () => {
@@ -94,6 +95,7 @@ describe('User Authentication & Security Layer', () => {
     it('chấp nhận JWT_SECRET khi được cấu hình đầy đủ ở production và bật cờ cookie secure', () => {
       (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
       process.env.JWT_SECRET = 'super_strong_production_secret_key_2026';
+      delete process.env.COOKIE_SECURE;
 
       expect(getJwtSecret()).toBe('super_strong_production_secret_key_2026');
 
@@ -101,6 +103,20 @@ describe('User Authentication & Security Layer', () => {
       expect(cookieOpts.httpOnly).toBe(true);
       expect(cookieOpts.secure).toBe(true);
       expect(cookieOpts.sameSite).toBe('lax');
+    });
+
+    it('cho phép tắt cờ cookie secure và HTTPS headers khi triển khai EC2 HTTP thuần qua env override', () => {
+      (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+      process.env.COOKIE_SECURE = 'false';
+      process.env.ENABLE_HTTPS_HEADERS = 'false';
+
+      expect(getAuthCookieOptions().secure).toBe(false);
+
+      const csp = buildContentSecurityPolicy(true);
+      expect(csp).not.toContain('upgrade-insecure-requests');
+
+      const headers = getSecurityHeaders(true);
+      expect(headers.some((h) => h.key === 'Strict-Transport-Security')).toBe(false);
     });
   });
 
