@@ -1,0 +1,7 @@
+{
+  "name": "goldpulse-lambda-cron-trigger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AWS Lambda Node.js 20 ESM function triggered by EventBridge Scheduler to execute GoldPulse cron endpoints on EC2."
+}
