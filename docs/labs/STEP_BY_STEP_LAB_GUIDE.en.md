@@ -1,0 +1,104 @@
+# Step-by-Step Deployment Lab Guide
+
+## 0. Prerequisites
+- **AWS Account**: MFA enabled, IAM User permitted to deploy CloudFormation, VPC, EC2, RDS, ECR, Lambda, EventBridge Scheduler, SQS, SNS, SSM, and CloudWatch (recommended region: `ap-southeast-1`).
+- **Local Tools**: `AWS CLI v2` (`aws configure` verified via `aws sts get-caller-identity`), `Docker Desktop` (`linux/amd64` support), `Git`, `Node.js 20+`.
+- **Clone Repository (`aws-workshop` branch)**:
+  ```bash
+  git clone -b aws-workshop https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git
+  cd GoldPulse-AWS-Workshop
+  ```
+
+---
+
+## Step 1: Provision Custom VPC, Least-Privilege Security Groups & IAM Role (Stack 01)
+```bash
+aws cloudformation deploy \
+  --region ap-southeast-1 \
+  --stack-name goldpulse-prod-01-network \
+  --template-file infrastructure/cloudformation/01-network-security.yaml \
+  --capabilities CAPABILITY_NAMED_IAM
+```
+> **[Screenshot: AWS Console — VPC Resource Map & Security Groups (No Port 22 SSH, RDS Port 5432 scoped to EC2 SG)]**
+
+---
+
+## Step 2: Provision Private RDS PostgreSQL & Amazon ECR (Stack 02)
+```bash
+aws cloudformation deploy \
+  --region ap-southeast-1 \
+  --stack-name goldpulse-prod-02-data \
+  --template-file infrastructure/cloudformation/02-database-ecr.yaml \
+  --parameter-overrides \
+    DbPassword="<STRONG_RDS_PASSWORD>" \
+    DbInstanceClass=db.t4g.micro
+
+RDS_ENDPOINT=$(aws cloudformation describe-stacks --region ap-southeast-1 --stack-name goldpulse-prod-02-data --query "Stacks[0].Outputs[?OutputKey=='RdsEndpoint'].OutputValue" --output text)
+```
+> **[Screenshot: AWS Console — RDS (`Publicly accessible: No`) & ECR Repository]**
+
+---
+
+## Step 3: Build PostgreSQL Docker Image & Push to Amazon ECR
+```bash
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+chmod +x infrastructure/scripts/deploy-ecr.sh
+./infrastructure/scripts/deploy-ecr.sh ap-southeast-1 "$ACCOUNT_ID" latest
+```
+
+---
+
+## Step 4: Provision EC2 Web Server, Elastic IP & Nginx SSE Proxy (Stack 03)
+```bash
+aws cloudformation deploy \
+  --region ap-southeast-1 \
+  --stack-name goldpulse-prod-03-compute \
+  --template-file infrastructure/cloudformation/03-compute-ec2.yaml \
+  --parameter-overrides InstanceType=t3.small
+
+EIP=$(aws cloudformation describe-stacks --region ap-southeast-1 --stack-name goldpulse-prod-03-compute --query "Stacks[0].Outputs[?OutputKey=='ElasticIpAddress'].OutputValue" --output text)
+```
+
+---
+
+## Step 5: Store Secrets in AWS SSM Parameter Store (SecureString)
+```bash
+DB_URL="postgresql://goldpulse_admin:<STRONG_RDS_PASSWORD>@${RDS_ENDPOINT}:5432/goldpulse?sslmode=require"
+JWT_SEC=$(openssl rand -hex 32)
+CRON_SEC=$(openssl rand -hex 32)
+
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/DATABASE_URL" --type SecureString --value "$DB_URL" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/DIRECT_URL" --type SecureString --value "$DB_URL" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/JWT_SECRET" --type SecureString --value "$JWT_SEC" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/CRON_SECRET" --type SecureString --value "$CRON_SEC" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/NEXT_PUBLIC_APP_URL" --type String --value "http://${EIP}" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/AUTO_REFRESH_PRICES_INTERVAL_MS" --type String --value "0" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/COOKIE_SECURE" --type String --value "false" --overwrite
+aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/ENABLE_HTTPS_HEADERS" --type String --value "false" --overwrite
+```
+> **[Screenshot: AWS Console — SSM Parameter Store (`/goldpulse/prod/*`)]**
+
+---
+
+## Step 6: Start Container & Push Prisma Schema via SSM Session Manager
+Connect to `goldpulse-prod-ec2` using **EC2 → Connect → Session Manager**, then run:
+```bash
+sudo /usr/local/bin/goldpulse-deploy.sh latest
+docker exec goldpulse-web npx prisma db push --schema=packages/database/prisma/schema.postgresql.prisma
+```
+
+---
+
+## Step 7: Deploy Lambda Cron Trigger, EventBridge Scheduler (6 Jobs), SQS DLQ & CloudWatch Alarms (Stack 04)
+```bash
+aws cloudformation deploy \
+  --region ap-southeast-1 \
+  --stack-name goldpulse-prod-04-scheduler \
+  --template-file infrastructure/cloudformation/04-scheduler-observability.yaml \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides \
+    AppBaseUrl="http://${EIP}" \
+    AlertEmail="<YOUR_EMAIL>"
+```
+Confirm the **Amazon SNS** subscription email sent to `<YOUR_EMAIL>`.
+> **[Screenshot: AWS Console — EventBridge Schedules, Lambda, SQS DLQ, CloudWatch Alarms & SNS]**

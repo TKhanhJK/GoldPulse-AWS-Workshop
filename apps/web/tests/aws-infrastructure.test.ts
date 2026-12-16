@@ -62,4 +62,32 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(nginx).toContain('proxy_read_timeout 3600s;');
     expect(nginx).toContain('proxy_pass http://127.0.0.1:3000;');
   });
+
+  it('4. Bộ tài liệu AWS Workshop song ngữ (vi/en) đầy đủ 5 phần bắt buộc gồm Cost & Clean-up', () => {
+    const requiredDocs = [
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md',
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.vi.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.en.md',
+      'docs/cleanup/CLEANUP_GUIDE.vi.md',
+      'docs/cleanup/CLEANUP_GUIDE.en.md',
+    ];
+
+    for (const relPath of requiredDocs) {
+      const fullPath = path.join(REPO_ROOT, relPath);
+      expect(fs.existsSync(fullPath)).toBe(true);
+      expect(fs.readFileSync(fullPath, 'utf8').length).toBeGreaterThan(500);
+    }
+
+    const costVi = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md'),
+      'utf8'
+    );
+    expect(costVi).toContain('AWS Pricing Calculator');
+    expect(costVi).toContain('NAT Gateway');
+  });
 });
