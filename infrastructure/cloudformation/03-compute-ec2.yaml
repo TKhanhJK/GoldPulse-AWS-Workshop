@@ -1,0 +1,196 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  GoldPulse AWS Workshop - Stack 03: EC2 Web Server (Amazon Linux 2023 + Docker + Nginx SSE Proxy),
+  Elastic IP, IMDSv2 enforcement, and CloudWatch Log Group.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: goldpulse
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, staging, prod]
+  InstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  WebLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/${ProjectName}/${Environment}/web'
+      RetentionInDays: 14
+
+  WebServerInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: !Ref LatestAmiId
+      IamInstanceProfile:
+        Fn::ImportValue: !Sub '${ProjectName}-${Environment}-Ec2InstanceProfileName'
+      SubnetId:
+        Fn::ImportValue: !Sub '${ProjectName}-${Environment}-PublicSubnetAId'
+      SecurityGroupIds:
+        - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-Ec2SecurityGroupId'
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 20
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-ec2'
+        - Key: Project
+          Value: !Ref ProjectName
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+
+          # 1. Cap nhat he thong & cai dat Docker, Nginx, jq
+          dnf update -y
+          dnf install -y docker nginx jq awscli
+          systemctl enable --now docker
+          systemctl enable --now nginx
+
+          # 2. Tao 2GB Swap de an toan bo nho cho t3.micro / t3.small
+          if [ ! -f /swapfile ]; then
+            dd if=/dev/zero of=/swapfile bs=128M count=16
+            chmod 600 /swapfile
+            mkswap /swapfile
+            swapon /swapfile
+            echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+          fi
+
+          # 3. Cau hinh Nginx Reverse Proxy ho tro Next.js + Server-Sent Events (SSE)
+          cat <<'NGINX_EOF' > /etc/nginx/conf.d/goldpulse.conf
+          server {
+              listen 80 default_server;
+              listen [::]:80 default_server;
+              server_name _;
+
+              client_max_body_size 15M;
+
+              # Server-Sent Events (/api/prices/stream): tat buffering va giu ket noi lau
+              location /api/prices/stream {
+                  proxy_pass http://127.0.0.1:3000;
+                  proxy_http_version 1.1;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+                  proxy_set_header Connection '';
+                  proxy_buffering off;
+                  proxy_cache off;
+                  chunked_transfer_encoding off;
+                  proxy_read_timeout 3600s;
+              }
+
+              # Cac route Next.js & API khac
+              location / {
+                  proxy_pass http://127.0.0.1:3000;
+                  proxy_http_version 1.1;
+                  proxy_set_header Upgrade $http_upgrade;
+                  proxy_set_header Connection 'upgrade';
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+                  proxy_read_timeout 120s;
+              }
+          }
+          NGINX_EOF
+
+          # Vo hieu hoa block default trong nginx.conf neu trung port 80
+          sed -i 's/listen       80;/# listen 80;/g' /etc/nginx/nginx.conf || true
+          sed -i 's/listen       \[::\]:80;/# listen [::]:80;/g' /etc/nginx/nginx.conf || true
+          nginx -t && systemctl reload nginx
+
+          # 4. Tao script deploy/cap nhat container tu ECR + SSM Parameter Store
+          cat <<'DEPLOY_EOF' > /usr/local/bin/goldpulse-deploy.sh
+          #!/bin/bash
+          set -euo pipefail
+
+          REGION="${AWS::Region}"
+          PROJECT="${ProjectName}"
+          ENV_NAME="${Environment}"
+          ACCOUNT_ID="${AWS::AccountId}"
+          IMAGE_TAG="${!1:-latest}"
+          ECR_URI="${!ACCOUNT_ID}.dkr.ecr.${!REGION}.amazonaws.com/${!PROJECT}-web:${!IMAGE_TAG}"
+          ENV_FILE="/etc/goldpulse.env"
+
+          echo "[GoldPulse] Fetching runtime secrets from SSM Parameter Store..."
+          aws ssm get-parameters-by-path \
+            --region "$REGION" \
+            --path "/${!PROJECT}/${!ENV_NAME}/" \
+            --with-decryption \
+            --query "Parameters[*].[Name,Value]" \
+            --output json | jq -r '.[] | "\(.[0] | split("/") | last)=\(.[1])"' > "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
+
+          echo "[GoldPulse] Logging into Amazon ECR..."
+          aws ecr get-login-password --region "$REGION" | \
+            docker login --username AWS --password-stdin "${!ACCOUNT_ID}.dkr.ecr.${!REGION}.amazonaws.com"
+
+          echo "[GoldPulse] Pulling image $ECR_URI ..."
+          docker pull "$ECR_URI"
+
+          docker rm -f goldpulse-web || true
+          docker run -d \
+            --name goldpulse-web \
+            --restart unless-stopped \
+            -p 127.0.0.1:3000:3000 \
+            --env-file "$ENV_FILE" \
+            --log-driver=awslogs \
+            --log-opt awslogs-region="$REGION" \
+            --log-opt awslogs-group="/${!PROJECT}/${!ENV_NAME}/web" \
+            --log-opt awslogs-stream="ec2-web" \
+            "$ECR_URI"
+
+          echo "[GoldPulse] Deployed successfully. Checking /api/health..."
+          sleep 5
+          curl -fsS http://127.0.0.1:3000/api/health
+          DEPLOY_EOF
+          chmod +x /usr/local/bin/goldpulse-deploy.sh
+
+  WebElasticIp:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-eip'
+
+  WebElasticIpAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      InstanceId: !Ref WebServerInstance
+      AllocationId: !GetAtt WebElasticIp.AllocationId
+
+Outputs:
+  Ec2InstanceId:
+    Value: !Ref WebServerInstance
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-Ec2InstanceId'
+  ElasticIpAddress:
+    Value: !Ref WebElasticIp
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-ElasticIp'
+  WebAppHttpUrl:
+    Value: !Sub 'http://${WebElasticIp}'
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-WebAppHttpUrl'
+  WebLogGroupName:
+    Value: !Ref WebLogGroup
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-WebLogGroupName'

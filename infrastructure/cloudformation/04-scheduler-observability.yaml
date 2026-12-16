@@ -1,0 +1,354 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  GoldPulse AWS Workshop - Stack 04: AWS Lambda Cron Trigger, Amazon EventBridge Scheduler (6 jobs),
+  SQS Dead-Letter Queue, Amazon SNS Alerting, and CloudWatch Alarms.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: goldpulse
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, staging, prod]
+  AppBaseUrl:
+    Type: String
+    Description: Base URL of GoldPulse EC2 (e.g. http://<ElasticIP> or https://goldpulse.yourdomain.com)
+  AlertEmail:
+    Type: String
+    Description: Email address to receive CloudWatch Alarm notifications via Amazon SNS
+
+Resources:
+  CronDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${ProjectName}-${Environment}-cron-dlq'
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  CronLambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ProjectName}-${Environment}-cron-trigger'
+      RetentionInDays: 14
+
+  CronLambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-lambda-cron-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: GoldPulseLambdaCronLeastPrivilege
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: WriteCloudWatchLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${ProjectName}-${Environment}-cron-trigger:*'
+              - Sid: ReadCronSecretOnly
+                Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${ProjectName}/${Environment}/CRON_SECRET'
+              - Sid: SendToDeadLetterQueue
+                Effect: Allow
+                Action:
+                  - sqs:SendMessage
+                Resource: !GetAtt CronDeadLetterQueue.Arn
+
+  CronTriggerFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: CronLambdaLogGroup
+    Properties:
+      FunctionName: !Sub '${ProjectName}-${Environment}-cron-trigger'
+      Description: Trigger GoldPulse EC2 /api/cron/* endpoints securely using CRON_SECRET from SSM Parameter Store
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Role: !GetAtt CronLambdaExecutionRole.Arn
+      MemorySize: 128
+      Timeout: 30
+      DeadLetterConfig:
+        TargetArn: !GetAtt CronDeadLetterQueue.Arn
+      Environment:
+        Variables:
+          APP_BASE_URL: !Ref AppBaseUrl
+          CRON_SECRET_PARAM_NAME: !Sub '/${ProjectName}/${Environment}/CRON_SECRET'
+          REQUEST_TIMEOUT_MS: '25000'
+      Code:
+        ZipFile: |
+          const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
+          const ssm = new SSMClient({});
+          const ALLOWED = ['/api/cron/', '/api/alerts/check'];
+          let cachedSecret = null;
+          let expiresAt = 0;
+
+          async function getSecret() {
+            const now = Date.now();
+            if (cachedSecret && now < expiresAt) return cachedSecret;
+            const res = await ssm.send(new GetParameterCommand({
+              Name: process.env.CRON_SECRET_PARAM_NAME,
+              WithDecryption: true,
+            }));
+            if (!res.Parameter || !res.Parameter.Value) {
+              throw new Error('MISSING_SECRET: SSM parameter not found');
+            }
+            cachedSecret = res.Parameter.Value.trim();
+            expiresAt = now + 5 * 60 * 1000;
+            return cachedSecret;
+          }
+
+          exports.handler = async (event = {}) => {
+            const startedAt = Date.now();
+            const jobName = event.jobName || 'unnamed-cron-job';
+            const path = String(event.path || '').trim();
+            const method = String(event.method || 'POST').toUpperCase();
+            if (!ALLOWED.some((p) => path.startsWith(p)) || path.includes('..') || path.includes('://')) {
+              throw new Error(`FORBIDDEN_PATH: ${path}`);
+            }
+            const baseUrl = String(process.env.APP_BASE_URL || '').replace(/\/+$/, '');
+            const secret = await getSecret();
+            const resp = await fetch(`${baseUrl}${path}`, {
+              method,
+              headers: {
+                Authorization: `Bearer ${secret}`,
+                'Content-Type': 'application/json',
+                'User-Agent': 'GoldPulse-AWS-Lambda-Cron/1.0',
+                'X-GoldPulse-Job': jobName,
+              },
+              signal: AbortSignal.timeout(Number(process.env.REQUEST_TIMEOUT_MS || 25000)),
+            });
+            const text = await resp.text();
+            const entry = {
+              level: resp.ok ? 'INFO' : 'ERROR',
+              service: 'goldpulse-lambda-cron',
+              jobName,
+              path,
+              statusCode: resp.status,
+              durationMs: Date.now() - startedAt,
+              ok: resp.ok,
+              bodyPreview: text.slice(0, 400),
+            };
+            if (!resp.ok) {
+              console.error(JSON.stringify(entry));
+              throw new Error(`CRON_HTTP_${resp.status}: ${jobName}`);
+            }
+            console.log(JSON.stringify(entry));
+            return entry;
+          };
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  SchedulerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-scheduler-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeCronLambdaAndDlq
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource: !GetAtt CronTriggerFunction.Arn
+              - Effect: Allow
+                Action:
+                  - sqs:SendMessage
+                Resource: !GetAtt CronDeadLetterQueue.Arn
+
+  # 6 EventBridge Scheduler Jobs (khop 100% voi vercel.json)
+  ScheduleGoldCrawl:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-crawl-gold'
+      Description: Crawl domestic gold prices every hour
+      ScheduleExpression: 'cron(0 * * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"crawl-gold","path":"/api/cron/crawl","method":"POST"}'
+
+  ScheduleCoffeeCrawl:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-crawl-coffee'
+      Description: Crawl domestic and world coffee prices every hour at minute 15
+      ScheduleExpression: 'cron(15 * * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"crawl-coffee","path":"/api/cron/crawl-coffee","method":"POST"}'
+
+  ScheduleNewsCrawl:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-crawl-news'
+      Description: Crawl financial news RSS & AI sentiment every 2 hours
+      ScheduleExpression: 'cron(0 */2 * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"crawl-news","path":"/api/cron/crawl-news","method":"POST"}'
+
+  ScheduleMorningDigest:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-digest-morning'
+      Description: Send morning market digest at 08:30 ICT (01:30 UTC)
+      ScheduleExpression: 'cron(30 1 * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"digest-morning","path":"/api/cron/daily-digest?session=MORNING","method":"POST"}'
+
+  ScheduleEveningDigest:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-digest-evening'
+      Description: Send evening market digest at 17:00 ICT (10:00 UTC)
+      ScheduleExpression: 'cron(0 10 * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"digest-evening","path":"/api/cron/daily-digest?session=EVENING","method":"POST"}'
+
+  ScheduleRetentionRollup:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-retention-rollup'
+      Description: Run daily OHLC rollup and raw price retention cleanup at 02:00 UTC
+      ScheduleExpression: 'cron(0 2 * * ? *)'
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CronTriggerFunction.Arn
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        DeadLetterConfig:
+          Arn: !GetAtt CronDeadLetterQueue.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        Input: '{"jobName":"retention-rollup","path":"/api/cron/retention","method":"POST"}'
+
+  # SNS Topic & CloudWatch Alarms (Operational Excellence & Reliability)
+  OpsAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub '${ProjectName}-${Environment}-ops-alerts'
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  Ec2StatusCheckAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-ec2-status-failed'
+      AlarmDescription: Trigger when GoldPulse EC2 instance fails status checks
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions:
+        - Name: InstanceId
+          Value:
+            Fn::ImportValue: !Sub '${ProjectName}-${Environment}-Ec2InstanceId'
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref OpsAlertTopic
+
+  LambdaCronErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-lambda-cron-errors'
+      AlarmDescription: Trigger when GoldPulse Lambda cron function reports errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CronTriggerFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref OpsAlertTopic
+
+  CronDlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-cron-dlq-messages'
+      AlarmDescription: Trigger when failed cron events arrive in SQS Dead-Letter Queue
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt CronDeadLetterQueue.QueueName
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref OpsAlertTopic
+
+Outputs:
+  CronLambdaArn:
+    Value: !GetAtt CronTriggerFunction.Arn
+  CronDlqUrl:
+    Value: !Ref CronDeadLetterQueue
+  OpsAlertTopicArn:
+    Value: !Ref OpsAlertTopic

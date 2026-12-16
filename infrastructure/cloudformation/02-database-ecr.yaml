@@ -1,0 +1,119 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  GoldPulse AWS Workshop - Stack 02: Amazon RDS for PostgreSQL in Private Subnets
+  and Amazon ECR Repository with Vulnerability Scanning & Lifecycle Policy.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: goldpulse
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, staging, prod]
+  DbName:
+    Type: String
+    Default: goldpulse
+  DbUsername:
+    Type: String
+    Default: goldpulse_admin
+  DbPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 12
+    Description: Master password for RDS PostgreSQL (never hard-code in Git)
+  DbInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+    AllowedValues: [db.t4g.micro, db.t3.micro, db.t4g.small]
+  AllocatedStorageGb:
+    Type: Number
+    Default: 20
+    MinValue: 20
+    MaxValue: 100
+
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: !Sub '${ProjectName}-${Environment}-db-subnets'
+      DBSubnetGroupDescription: Private subnets for GoldPulse RDS PostgreSQL
+      SubnetIds:
+        - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-PrivateSubnetAId'
+        - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-PrivateSubnetBId'
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-db-subnets'
+
+  PostgresDatabase:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: !Sub '${ProjectName}-${Environment}-db'
+      Engine: postgres
+      EngineVersion: '16.4'
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: !Ref AllocatedStorageGb
+      StorageType: gp3
+      StorageEncrypted: true
+      DBName: !Ref DbName
+      MasterUsername: !Ref DbUsername
+      MasterUserPassword: !Ref DbPassword
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups:
+        - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-RdsSecurityGroupId'
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 7
+      AutoMinorVersionUpgrade: true
+      DeletionProtection: false
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-db'
+        - Key: Project
+          Value: !Ref ProjectName
+
+  EcrRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub '${ProjectName}-web'
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      EncryptionConfiguration:
+        EncryptionType: AES256
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules": [
+              {
+                "rulePriority": 1,
+                "description": "Keep only the 5 most recent images to optimize storage cost",
+                "selection": {
+                  "tagStatus": "any",
+                  "countType": "imageCountMoreThan",
+                  "countNumber": 5
+                },
+                "action": {
+                  "type": "expire"
+                }
+              }
+            ]
+          }
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-web'
+
+Outputs:
+  RdsEndpoint:
+    Value: !GetAtt PostgresDatabase.Endpoint.Address
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-RdsEndpoint'
+  RdsPort:
+    Value: !GetAtt PostgresDatabase.Endpoint.Port
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-RdsPort'
+  EcrRepositoryUri:
+    Value: !GetAtt EcrRepository.RepositoryUri
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-EcrRepositoryUri'
