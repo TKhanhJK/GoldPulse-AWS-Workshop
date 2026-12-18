@@ -22,10 +22,11 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(netYaml).toContain('FromPort: 5432');
     expect(netYaml).toContain('SourceSecurityGroupId: !Ref Ec2SecurityGroup');
 
-    // Stack 02: RDS PostgreSQL private + mã hóa + backup, ECR scan + lifecycle
+    // Stack 02: RDS PostgreSQL private + mã hóa + backup (mặc định 1 ngày tương thích Free Tier), ECR scan + lifecycle
     expect(dataYaml).toContain('AWS::RDS::DBInstance');
     expect(dataYaml).toContain('PubliclyAccessible: false');
     expect(dataYaml).toContain('StorageEncrypted: true');
+    expect(dataYaml).toContain('BackupRetentionPeriod: !Ref BackupRetentionPeriod');
     expect(dataYaml).toContain('ScanOnPush: true');
     expect(dataYaml).toContain('LifecyclePolicy');
 

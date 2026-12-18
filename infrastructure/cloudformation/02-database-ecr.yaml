@@ -31,6 +31,12 @@ Parameters:
     Default: 20
     MinValue: 20
     MaxValue: 100
+  BackupRetentionPeriod:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 35
+    Description: Automated backup retention in days (default 1 for AWS Free Tier compatibility; set 7 on paid accounts)
 
 Resources:
   DbSubnetGroup:
@@ -65,7 +71,7 @@ Resources:
         - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-RdsSecurityGroupId'
       PubliclyAccessible: false
       MultiAZ: false
-      BackupRetentionPeriod: 7
+      BackupRetentionPeriod: !Ref BackupRetentionPeriod
       AutoMinorVersionUpgrade: true
       DeletionProtection: false
       Tags:
