@@ -26,6 +26,7 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(dataYaml).toContain('AWS::RDS::DBInstance');
     expect(dataYaml).toContain('PubliclyAccessible: false');
     expect(dataYaml).toContain('StorageEncrypted: true');
+    expect(dataYaml).toContain('EngineVersion: !Ref DbEngineVersion');
     expect(dataYaml).toContain('BackupRetentionPeriod: !Ref BackupRetentionPeriod');
     expect(dataYaml).toContain('ScanOnPush: true');
     expect(dataYaml).toContain('LifecyclePolicy');

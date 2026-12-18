@@ -26,6 +26,10 @@ Parameters:
     Type: String
     Default: db.t4g.micro
     AllowedValues: [db.t4g.micro, db.t3.micro, db.t4g.small]
+  DbEngineVersion:
+    Type: String
+    Default: '16.16'
+    Description: PostgreSQL engine version supported by AWS RDS in the target region
   AllocatedStorageGb:
     Type: Number
     Default: 20
@@ -58,7 +62,7 @@ Resources:
     Properties:
       DBInstanceIdentifier: !Sub '${ProjectName}-${Environment}-db'
       Engine: postgres
-      EngineVersion: '16.4'
+      EngineVersion: !Ref DbEngineVersion
       DBInstanceClass: !Ref DbInstanceClass
       AllocatedStorage: !Ref AllocatedStorageGb
       StorageType: gp3
