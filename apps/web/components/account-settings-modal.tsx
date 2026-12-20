@@ -12,10 +12,6 @@ import {
   Save,
   Link2,
   Unlink,
-  Send,
-  BellRing,
-  ExternalLink,
-  RefreshCw,
 } from 'lucide-react';
 import { GoogleBrandIcon } from './google-icon';
 import { fetchWithCache, getCachedData } from '@/lib/client-cache';
@@ -43,25 +39,15 @@ export function AccountSettingsModal({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [telegramChatId, setTelegramChatId] = useState(user.telegramChatId || '');
-  const [telegramEnabled, setTelegramEnabled] = useState(Boolean(user.telegramEnabled));
-  const [dailyDigestEnabled, setDailyDigestEnabled] = useState(Boolean(user.dailyDigestEnabled));
   const [saving, setSaving] = useState(false);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const [unlinkingGoogle, setUnlinkingGoogle] = useState(false);
-  const [testingTelegram, setTestingTelegram] = useState(false);
-  const [openingTelegramDeepLink, setOpeningTelegramDeepLink] = useState(false);
-  const [syncingTelegram, setSyncingTelegram] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(() => {
     const cached = getCachedData<AuthProvidersResponse>('/api/auth/providers');
     return cached?.data?.success && typeof cached.data.google?.enabled === 'boolean'
       ? cached.data.google.enabled
       : null;
   });
-  const [telegramBotInfo, setTelegramBotInfo] = useState<{
-    botConfigured: boolean;
-    botUsername: string | null;
-  } | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [successMsg, setSuccessMsg] = useState<string | null>(initialSuccess);
@@ -75,15 +61,9 @@ export function AccountSettingsModal({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setTelegramChatId(user.telegramChatId || '');
-      setTelegramEnabled(Boolean(user.telegramEnabled));
-      setDailyDigestEnabled(Boolean(user.dailyDigestEnabled));
       setAvatarFailed(false);
       setLinkingGoogle(false);
       setUnlinkingGoogle(false);
-      setTestingTelegram(false);
-      setOpeningTelegramDeepLink(false);
-      setSyncingTelegram(false);
       setError(initialError || null);
       setSuccessMsg(initialSuccess || null);
     }
@@ -108,30 +88,6 @@ export function AccountSettingsModal({
 
     return () => controller.abort();
   }, [isOpen, isGoogleLinked]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const controller = new AbortController();
-
-    fetch('/api/notifications/telegram/test', {
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { success?: boolean; botConfigured?: boolean; botUsername?: string | null } | null) => {
-        if (!controller.signal.aborted && data?.success) {
-          setTelegramBotInfo({
-            botConfigured: Boolean(data.botConfigured),
-            botUsername: data.botUsername || null,
-          });
-        }
-      })
-      .catch(() => {
-        // Bỏ qua nếu không tải được trạng thái Telegram bot
-      });
-
-    return () => controller.abort();
-  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -193,75 +149,6 @@ export function AccountSettingsModal({
     }
   };
 
-  const handleOpenTelegramDeepLink = async () => {
-    setError(null);
-    setSuccessMsg(null);
-    setOpeningTelegramDeepLink(true);
-    try {
-      const res = await fetch('/api/notifications/telegram/connect', { cache: 'no-store' });
-      const data = await res.json();
-      if (!res.ok || !data.success || !data.deepLinkUrl) {
-        throw new Error(data.error || t.accountModal.telegramTestFailed);
-      }
-      window.open(data.deepLinkUrl, '_blank', 'noopener,noreferrer');
-    } catch (err: unknown) {
-      setError((err as Error).message);
-    } finally {
-      setOpeningTelegramDeepLink(false);
-    }
-  };
-
-  const handleSyncTelegramConnection = async () => {
-    setError(null);
-    setSuccessMsg(null);
-    setSyncingTelegram(true);
-    try {
-      const res = await fetch('/api/notifications/telegram/connect', {
-        method: 'POST',
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || t.accountModal.telegramTestFailed);
-      }
-      if (data.user) {
-        setTelegramChatId(data.user.telegramChatId || '');
-        setTelegramEnabled(Boolean(data.user.telegramEnabled));
-        onUpdated(data.user);
-      }
-      if (data.connected) {
-        setSuccessMsg(data.message);
-      } else {
-        setError(data.message);
-      }
-    } catch (err: unknown) {
-      setError((err as Error).message);
-    } finally {
-      setSyncingTelegram(false);
-    }
-  };
-
-  const handleTestTelegram = async () => {
-    setError(null);
-    setSuccessMsg(null);
-    setTestingTelegram(true);
-    try {
-      const res = await fetch('/api/notifications/telegram/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: telegramChatId.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || t.accountModal.telegramTestFailed);
-      }
-      setSuccessMsg(data.message);
-    } catch (err: unknown) {
-      setError((err as Error).message);
-    } finally {
-      setTestingTelegram(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -291,12 +178,8 @@ export function AccountSettingsModal({
 
     setSaving(true);
     try {
-      const cleanChatId = telegramChatId.trim();
       const payload: Record<string, unknown> = {
         name,
-        telegramChatId: cleanChatId || null,
-        telegramEnabled: Boolean(cleanChatId && telegramEnabled),
-        dailyDigestEnabled,
       };
       if (wantsPasswordChange) {
         if (!isPasswordlessGoogleUser) {
@@ -476,141 +359,6 @@ export function AccountSettingsModal({
             )}
           </div>
           )}
-
-          {/* Kênh thông báo nhanh: Telegram Bot & Bản tin hàng ngày */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                <BellRing className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>{t.accountModal.notifySectionTitle}</span>
-              </div>
-              {telegramBotInfo && (
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    telegramBotInfo.botConfigured
-                      ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {telegramBotInfo.botConfigured
-                    ? t.accountModal.telegramBotLiveBadge
-                    : t.accountModal.telegramBotSimBadge}
-                </span>
-              )}
-            </div>
-
-            {telegramBotInfo?.botUsername && (
-              <div className="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/25 space-y-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={openingTelegramDeepLink || syncingTelegram}
-                    onClick={() => void handleOpenTelegramDeepLink()}
-                    className="py-2 px-3 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  >
-                    {openingTelegramDeepLink ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                    ) : (
-                      <Send className="w-3.5 h-3.5 shrink-0" />
-                    )}
-                    <span className="truncate">
-                      {openingTelegramDeepLink
-                        ? t.accountModal.telegramOpeningBot
-                        : t.accountModal.telegramQuickConnectBtn.replace(
-                            '{bot}',
-                            telegramBotInfo.botUsername
-                          )}
-                    </span>
-                    <ExternalLink className="w-3 h-3 shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={syncingTelegram || openingTelegramDeepLink}
-                    onClick={() => void handleSyncTelegramConnection()}
-                    className="py-2 px-3 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  >
-                    {syncingTelegram ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600 shrink-0" />
-                    ) : (
-                      <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                    )}
-                    <span className="truncate">
-                      {syncingTelegram
-                        ? t.accountModal.telegramSyncing
-                        : t.accountModal.telegramSyncBtn}
-                    </span>
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                  {t.accountModal.telegramQuickConnectHint}
-                </p>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                {t.accountModal.telegramChatIdLabel}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={telegramChatId}
-                  onChange={(e) => setTelegramChatId(e.target.value)}
-                  placeholder={t.accountModal.telegramChatIdPlaceholder}
-                  className="flex-1 min-w-0 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-                />
-                <button
-                  type="button"
-                  disabled={testingTelegram || !telegramChatId.trim()}
-                  onClick={() => void handleTestTelegram()}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition-colors shrink-0 disabled:opacity-50"
-                >
-                  {testingTelegram ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Send className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {testingTelegram ? t.accountModal.telegramTesting : t.accountModal.telegramTestBtn}
-                  </span>
-                </button>
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                {t.accountModal.telegramChatIdHint}
-              </p>
-            </div>
-
-            <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={telegramEnabled}
-                disabled={!telegramChatId.trim()}
-                onChange={(e) => setTelegramEnabled(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-amber-500 focus:ring-amber-500"
-              />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                {t.accountModal.telegramEnableLabel}
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={dailyDigestEnabled}
-                onChange={(e) => setDailyDigestEnabled(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-amber-500 focus:ring-amber-500"
-              />
-              <div>
-                <span className="block text-xs font-medium text-slate-700 dark:text-slate-200">
-                  {t.accountModal.dailyDigestLabel}
-                </span>
-                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  {t.accountModal.dailyDigestDesc}
-                </span>
-              </div>
-            </label>
-          </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
             <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">

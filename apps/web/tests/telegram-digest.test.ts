@@ -342,14 +342,12 @@ describe('Telegram Bot Alerts, Multi-Channel Dispatch & Daily Market Digest Test
     expect(notifs[0].title).toContain('08:30');
   });
 
-  it('5. AccountSettingsModal hiển thị kết nối nhanh 1 chạm (@bot) & đồng bộ trạng thái từ /api/notifications/telegram/connect', () => {
+  it('5. AccountSettingsModal đã ẩn gọn phần Kênh thông báo nhanh (Telegram & Bản tin)', () => {
     const modalPath = path.resolve(__dirname, '../components/account-settings-modal.tsx');
     const content = fs.readFileSync(modalPath, 'utf8');
-    expect(content).toContain('/api/notifications/telegram/test');
-    expect(content).toContain('/api/notifications/telegram/connect');
-    expect(content).toContain('handleOpenTelegramDeepLink');
-    expect(content).toContain('handleSyncTelegramConnection');
-    expect(content).toContain('telegramBotInfo');
+    expect(content).not.toContain('notifySectionTitle');
+    expect(content).not.toContain('/api/notifications/telegram/connect');
+    expect(content).not.toContain('dailyDigestLabel');
   });
 
   it('6. Telegram Deep-Link token (<= 64 ký tự) tạo và xác thực chuẩn xác, từ chối token giả mạo/hết hạn', () => {
