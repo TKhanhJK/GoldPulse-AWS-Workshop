@@ -806,19 +806,21 @@ describe('Google OAuth 2.0 / OpenID Connect Integration', () => {
   describe('5. Frontend Auth UI Integration Checks', () => {
     const componentsDir = path.resolve(__dirname, '../components');
 
-    it('AuthModal tích hợp nút Đăng nhập / Đăng ký bằng Google gọi /api/auth/google và kiểm tra /api/auth/providers', () => {
+    it('AuthModal tích hợp nút Đăng nhập / Đăng ký bằng Google gọi /api/auth/google và ẩn nút khi Google OAuth tắt', () => {
       const content = fs.readFileSync(path.join(componentsDir, 'auth-modal.tsx'), 'utf8');
       expect(content).toContain('/api/auth/providers');
       expect(content).toContain('/api/auth/google');
       expect(content).toContain('GoogleBrandIcon');
       expect(content).toContain('google-oauth-button');
+      expect(content).toContain('googleEnabled === true');
     });
 
-    it('AccountSettingsModal hiển thị trạng thái liên kết Google và hỗ trợ intent=link / thiết lập mật khẩu lần đầu', () => {
+    it('AccountSettingsModal hiển thị trạng thái liên kết Google khi được bật và hỗ trợ intent=link / thiết lập mật khẩu lần đầu', () => {
       const content = fs.readFileSync(path.join(componentsDir, 'account-settings-modal.tsx'), 'utf8');
       expect(content).toContain('/api/auth/google?intent=link');
       expect(content).toContain('isPasswordlessGoogleUser');
       expect(content).toContain('GoogleBrandIcon');
+      expect(content).toContain('googleEnabled === true || isGoogleLinked');
     });
   });
 });

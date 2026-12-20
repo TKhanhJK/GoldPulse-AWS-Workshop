@@ -408,7 +408,8 @@ export function AccountSettingsModal({
             </div>
           </div>
 
-          {/* Liên kết tài khoản Google (OAuth 2.0 / OpenID Connect) */}
+          {/* Liên kết tài khoản Google (chỉ hiển thị khi Google OAuth được bật hoặc tài khoản đã liên kết) */}
+          {(googleEnabled === true || isGoogleLinked) && (
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
             <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Link2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -474,6 +475,7 @@ export function AccountSettingsModal({
               </div>
             )}
           </div>
+          )}
 
           {/* Kênh thông báo nhanh: Telegram Bot & Bản tin hàng ngày */}
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">

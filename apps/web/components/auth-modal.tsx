@@ -245,8 +245,8 @@ export function AuthModal({
           </div>
         )}
 
-        {/* Google OAuth 2.0 / OpenID Connect */}
-        {mode !== 'forgot' && (
+        {/* Google OAuth 2.0 / OpenID Connect (chỉ hiển thị khi server đã bật Google OAuth) */}
+        {mode !== 'forgot' && googleEnabled === true && (
           <div className="px-6 pt-5">
             <button
               type="button"
@@ -281,7 +281,7 @@ export function AuthModal({
         )}
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className={`px-6 pb-6 space-y-4 ${mode === 'forgot' ? 'pt-5' : ''}`}>
+        <form onSubmit={handleSubmit} className={`px-6 pb-6 space-y-4 ${mode === 'forgot' || googleEnabled !== true ? 'pt-5' : ''}`}>
           {mode === 'forgot' && (
             <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 text-xs text-slate-700 dark:text-slate-300">
               <KeyRound className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
