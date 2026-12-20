@@ -8,18 +8,18 @@
 
 | STT | Dịch vụ AWS | Cấu hình triển khai thực tế | Chi phí On-Demand (USD/tháng) | Chi phí trong AWS Free Tier (12 tháng đầu) |
 |---:|---|---|---:|---:|
-| 1 | **Amazon EC2** | 1 × `t3.small` (2 vCPU, 2 GiB RAM) hoặc `t3.micro` (Free Tier), 20 GB EBS `gp3` | \$19.00 (`t3.small`) / \$9.60 (`t3.micro`) + \$1.92 EBS | **\$0.00** (nếu dùng `t3.micro` 750h + 30GB EBS) |
-| 2 | **Elastic IP** | 1 × Public IPv4 gắn vào EC2 (`$0.005/giờ`) | \$3.65 | \$3.65 *(AWS tính phí Public IPv4 từ 2024; Free Tier có 750h IPv4 gắn EC2)* |
-| 3 | **Amazon RDS (PostgreSQL)** | 1 × `db.t4g.micro` (Single-AZ), 20 GB `gp3`, 7-day backup | \$14.60 + \$2.64 storage | **\$0.00** (750h `db.t4g.micro` + 20GB SSD Free Tier) |
-| 4 | **Amazon ECR** | 1 repository `goldpulse-web`, lưu ~400 MB (Lifecycle giữ tối đa 5 images) | \$0.04 | **\$0.00** (500 MB/tháng Free Tier) |
+| 1 | **Amazon EC2** | 1 × `t3.micro` (2 vCPU, 1 GiB RAM + 2 GB Swap — triển khai thực tế; tùy chọn `t3.small`), 20 GB EBS `gp3` | \$9.60 (`t3.micro`) / \$19.00 (`t3.small`) + \$1.92 EBS | **\$0.00** (`t3.micro` 750h + 30GB EBS Free Tier) |
+| 2 | **Elastic IP** | 1 × Public IPv4 gắn vào EC2 (`$0.005/giờ`) | \$3.65 | **\$0.00 – \$3.65** *(Free Tier bao gồm 750h Public IPv4 gắn EC2)* |
+| 3 | **Amazon RDS (PostgreSQL 16.16)** | 1 × `db.t4g.micro` (Single-AZ), 20 GB `gp3`, backup tự động 1 ngày (Free Tier; tùy chọn 7 ngày) | \$14.60 + \$2.64 storage | **\$0.00** (750h `db.t4g.micro` + 20GB SSD Free Tier) |
+| 4 | **Amazon ECR** | 1 repository `goldpulse-web`, ~90 MB/image (~450 MB tối đa 5 images theo Lifecycle) | \$0.05 | **\$0.00** (500 MB/tháng Free Tier) |
 | 5 | **AWS Lambda** | `cron-trigger` (128 MB RAM, ~2s/lần, ~1.860 lượt/tháng từ 6 lịch cron) | < \$0.01 | **\$0.00** (1M requests + 400k GB-s Always Free) |
 | 6 | **Amazon EventBridge Scheduler** | 6 lịch cron (~1.860 invocations/tháng) | \$0.00 | **\$0.00** (14M invocations/tháng Always Free) |
 | 7 | **Amazon SQS (DLQ)** | 1 Standard Queue (< 1.000 messages/tháng) | \$0.00 | **\$0.00** (1M requests/tháng Always Free) |
-| 8 | **AWS SSM Parameter Store** | ~10 Standard Parameters (SecureString) + Session Manager | \$0.00 | **\$0.00** (Standard tier Always Free) |
+| 8 | **AWS SSM Parameter Store** | 9 Standard Parameters (5 `SecureString` + 4 `String`) + Session Manager | \$0.00 | **\$0.00** (Standard tier Always Free) |
 | 9 | **Amazon CloudWatch** | 2 Log Groups (retention 14 ngày, < 1 GB/tháng) + 3 Alarms | \$0.50 | **\$0.00** (5 GB logs + 10 Alarms Always Free) |
 | 10 | **Amazon SNS** | 1 Topic + Email alerts (< 100 emails/tháng) | \$0.00 | **\$0.00** (1.000 emails/tháng Always Free) |
 | 11 | **Data Transfer Out** | ~10 GB/tháng (Web + SSE) | \$1.20 | **\$0.00** (100 GB/tháng Always Free) |
-| | **TỔNG CỘNG ƯỚC TÍNH** | **Toàn bộ hệ thống 24/7** | **~\$43.55/tháng** (`t3.small`) / **~\$34.15/tháng** (`t3.micro`) | **~\$0.00 – \$3.65/tháng** (Free Tier) |
+| | **TỔNG CỘNG ƯỚC TÍNH** | **Toàn bộ hệ thống 24/7** | **~\$34.16/tháng** (`t3.micro`) / **~\$43.56/tháng** (`t3.small`) | **~\$0.00 – \$3.65/tháng** (Free Tier) |
 
 > **Lưu ý chi phí khi làm Lab/Workshop (chạy 3–5 ngày rồi Clean-up)**: Tổng chi phí thực tế chỉ khoảng **\$0.50 – \$2.50** (hoặc **\$0.00** nếu nằm trong Free Tier).
 

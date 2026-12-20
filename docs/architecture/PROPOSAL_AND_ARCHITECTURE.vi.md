@@ -20,11 +20,11 @@
 ### Hướng dẫn các khối & mũi tên cần thể hiện trên sơ đồ draw.io:
 1. **AWS Cloud (`ap-southeast-1`) → Custom VPC (`10.0.0.0/16`)**:
    - **Internet Gateway (IGW)** gắn vào VPC.
-   - **Public Subnets (`10.0.1.0/24`, `10.0.2.0/24`)**: chứa **Amazon EC2** (`t3.small`, gắn Elastic IP) chạy **Nginx Reverse Proxy** + **Docker Container (Next.js Standalone)**, gắn **IAM Instance Profile**.
-   - **Private Subnets (`10.0.11.0/24`, `10.0.12.0/24`)**: chứa **Amazon RDS for PostgreSQL 16** (`db.t4g.micro`, `PubliclyAccessible: false`). Security Group chỉ cho phép TCP `5432` từ EC2 Security Group.
+   - **Public Subnets (`10.0.1.0/24`, `10.0.2.0/24`)**: chứa **Amazon EC2** (`t3.micro` kèm 2 GB Swap — tương thích Free Tier, hỗ trợ nâng lên `t3.small`; gắn Elastic IP) chạy **Nginx Reverse Proxy** + **Docker Container (Next.js Standalone)**, gắn **IAM Instance Profile**.
+   - **Private Subnets (`10.0.11.0/24`, `10.0.12.0/24`)**: chứa **Amazon RDS for PostgreSQL 16.16** (`db.t4g.micro`, `PubliclyAccessible: false`, Automated Backups 1 ngày tương thích Free Tier / tùy chọn 7 ngày). Security Group chỉ cho phép TCP `5432` từ EC2 Security Group.
 2. **Bên ngoài VPC (AWS Managed / Serverless Services)**:
-   - **Amazon ECR**: lưu Docker image của `apps/web` (Scan on Push + Lifecycle giữ 5 images).
-   - **AWS Systems Manager**: **Parameter Store (SecureString)** lưu `DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, `GEMINI_API_KEY`; **Session Manager** để quản trị EC2 không cần mở SSH port 22.
+   - **Amazon ECR**: lưu Docker image của `apps/web` (~90 MB/image, Scan on Push + Lifecycle giữ tối đa 5 images).
+   - **AWS Systems Manager**: **Parameter Store** lưu 9 tham số (5 `SecureString`: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CRON_SECRET`, `GEMINI_API_KEY` + 4 `String` cấu hình runtime); **Session Manager** để quản trị EC2 không cần mở SSH port 22.
    - **Amazon EventBridge Scheduler** (6 lịch cron) → kích hoạt **AWS Lambda (`cron-trigger`, Node.js 20)** → đọc `CRON_SECRET` từ SSM → gọi `POST /api/cron/*` lên EC2.
    - **Amazon SQS (Dead-Letter Queue)**: nhận event lỗi từ EventBridge/Lambda sau 2 lần retry thất bại.
    - **Amazon CloudWatch** (Logs từ EC2 `awslogs` + Lambda, Metrics & 3 Alarms) → gửi cảnh báo qua **Amazon SNS** → Email quản trị viên.
@@ -40,7 +40,7 @@
 |---|---|
 | **Operational Excellence** | Hạ tầng đóng gói thành 4 stack **AWS CloudFormation** tái lập 100%; tự động hóa deploy container bằng `goldpulse-deploy.sh` & `deploy-ecr.sh`; log JSON có cấu trúc đẩy tập trung về **CloudWatch Logs**; CI kiểm thử tự động trên GitHub Actions. |
 | **Security** | **Least Privilege IAM Roles** riêng biệt cho EC2, Lambda và EventBridge Scheduler; **RDS nằm trong Private Subnet** (`PubliclyAccessible: false`, chỉ mở port 5432 cho EC2 SG); **không mở port 22 SSH** (dùng SSM Session Manager); bật bắt buộc **IMDSv2**; mã hóa EBS, RDS và SQS; toàn bộ secrets lưu trong **SSM Parameter Store (SecureString)**. |
-| **Reliability** | **RDS Automated Backups (7 ngày)**; Docker `--restart unless-stopped` + `HEALTHCHECK /api/health`; **EventBridge + Lambda Retry (2 lần) + SQS Dead-Letter Queue** chống mất job; **3 CloudWatch Alarms + SNS Email** phát hiện sự cố tức thời. |
+| **Reliability** | **RDS Automated Backups** (tham số hóa `BackupRetentionPeriod`: mặc định 1 ngày cho Free Tier, nâng lên 7 ngày trên gói trả phí); Docker `--restart unless-stopped` + `HEALTHCHECK /api/health`; **EventBridge + Lambda Retry (2 lần) + SQS Dead-Letter Queue** chống mất job; **3 CloudWatch Alarms + SNS Email** phát hiện sự cố tức thời. |
 | **Performance Efficiency** | Tách tải định kỳ sang **Serverless Lambda** (chỉ chạy vài giây mỗi giờ) và tắt crawl ngầm trên EC2 (`AUTO_REFRESH_PRICES_INTERVAL_MS=0`); tối ưu **Next.js Standalone** + Nginx tắt buffering riêng cho SSE; PostgreSQL composite indexes + tác vụ `DailyPriceRollup` giảm kích thước bảng lịch sử. |
 | **Cost Optimization** | Không dùng NAT Gateway (tiết kiệm ~\$32/tháng) nhờ mô hình Lambda gọi API `/api/cron/*` có xác thực `CRON_SECRET`; tận dụng Free Tier cho RDS `db.t4g.micro`, Lambda, EventBridge, SQS, SNS; ECR Lifecycle giữ tối đa 5 images; CloudWatch Log retention 14 ngày; có script Clean-up triệt để. |
 | **Sustainability** | *(Ghi nhận checklist)* Dùng `db.t4g.micro` (AWS Graviton ARM64 tiết kiệm điện năng), Lambda serverless không chạy idle, và chính sách retention dữ liệu/log/image tránh lưu trữ dư thừa. |
