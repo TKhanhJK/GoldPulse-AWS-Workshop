@@ -107,6 +107,11 @@ Resources:
                   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
                   proxy_set_header X-Forwarded-Proto $scheme;
                   proxy_read_timeout 120s;
+
+                  # Che do HTTP thuan (chua gan chung chi TLS): tranh build-time CSP ep HTTPS gay vo CSS/JS
+                  proxy_hide_header Strict-Transport-Security;
+                  proxy_hide_header Content-Security-Policy;
+                  add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
               }
           }
           NGINX_EOF

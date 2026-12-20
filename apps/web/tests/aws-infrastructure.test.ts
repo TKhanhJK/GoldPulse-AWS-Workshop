@@ -57,12 +57,17 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     }
   });
 
-  it('3. Cấu hình Nginx hỗ trợ Server-Sent Events (/api/prices/stream) không buffering', () => {
+  it('3. Cấu hình Nginx hỗ trợ Server-Sent Events (/api/prices/stream) không buffering và tương thích HTTP thuần', () => {
     const nginx = fs.readFileSync(NGINX_CONF, 'utf8');
     expect(nginx).toContain('location /api/prices/stream');
     expect(nginx).toContain('proxy_buffering off;');
     expect(nginx).toContain('proxy_read_timeout 3600s;');
     expect(nginx).toContain('proxy_pass http://127.0.0.1:3000;');
+    expect(nginx).toContain('proxy_hide_header Strict-Transport-Security;');
+    expect(nginx).toContain('proxy_hide_header Content-Security-Policy;');
+    const cspLine = nginx.split('\n').find((line) => line.includes('add_header Content-Security-Policy'));
+    expect(cspLine).toBeTruthy();
+    expect(cspLine).not.toContain('upgrade-insecure-requests');
   });
 
   it('4. Bộ tài liệu AWS Workshop song ngữ (vi/en) đầy đủ 5 phần bắt buộc gồm Cost & Clean-up', () => {
