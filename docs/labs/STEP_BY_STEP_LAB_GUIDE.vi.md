@@ -22,8 +22,11 @@ aws cloudformation deploy \
   --template-file infrastructure/cloudformation/01-network-security.yaml \
   --capabilities CAPABILITY_NAMED_IAM
 ```
-> **[Screenshot: AWS Console — VPC Resource Map & Security Groups]**
-> Chụp ảnh màn hình VPC (2 Public + 2 Private Subnets) và Security Group chứng minh **không mở port 22 SSH**, RDS SG chỉ mở port `5432` cho EC2 SG.
+![VPC Resource Map — goldpulse-prod-vpc (2 Public + 2 Private Subnets)](../../screenshots/01-vpc-resource-map.jpg)
+
+![EC2 Security Group — chỉ mở HTTP 80 & HTTPS 443, không mở SSH 22](../../screenshots/01-sg-ec2.png)
+
+![RDS Security Group — chỉ mở PostgreSQL 5432 từ EC2 Security Group](../../screenshots/01-sg-rds.png)
 
 ---
 
@@ -43,7 +46,9 @@ Lấy `RDS_ENDPOINT` và `ECR_URI` sau khi stack hoàn tất:
 RDS_ENDPOINT=$(aws cloudformation describe-stacks --region ap-southeast-1 --stack-name goldpulse-prod-02-data --query "Stacks[0].Outputs[?OutputKey=='RdsEndpoint'].OutputValue" --output text)
 echo "RDS Endpoint: $RDS_ENDPOINT"
 ```
-> **[Screenshot: AWS Console — RDS Connectivity & Security (`Publicly accessible: No`) & ECR Repository]**
+![Amazon RDS PostgreSQL — goldpulse-prod-db (Private Subnet, db.t4g.micro)](../../screenshots/02-rds-database.jpg)
+
+![Amazon ECR Private Repository — goldpulse-web](../../screenshots/02-ecr-repository.png)
 
 ---
 
@@ -53,7 +58,9 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 chmod +x infrastructure/scripts/deploy-ecr.sh
 ./infrastructure/scripts/deploy-ecr.sh ap-southeast-1 "$ACCOUNT_ID" latest
 ```
-> **[Screenshot: AWS Console — Amazon ECR Image tag `latest` & Scan results]**
+![Amazon ECR Images — goldpulse-web:latest (90.23 MB)](../../screenshots/03-ecr-images.jpg)
+
+![Amazon ECR Image Details — latest Active](../../screenshots/03-ecr-image-details.jpg)
 
 ---
 
@@ -93,7 +100,7 @@ aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/ENABLE_HTT
 ```
 *(Ghi chú: Khi đã gắn tên miền HTTPS bằng Certbot/Caddy, đổi `NEXT_PUBLIC_APP_URL` sang `https://...` và đặt `COOKIE_SECURE=true`, `ENABLE_HTTPS_HEADERS=true`.)*
 
-> **[Screenshot: AWS Console — SSM Parameter Store (`/goldpulse/prod/*` SecureString)]**
+![AWS SSM Parameter Store — /goldpulse/prod/* (SecureString & String)](../../screenshots/05-ssm-parameters.jpg)
 
 ---
 
@@ -107,7 +114,7 @@ aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/ENABLE_HTT
    ```bash
    docker exec goldpulse-web npx prisma db push --schema=packages/database/prisma/schema.postgresql.prisma
    ```
-> **[Screenshot: AWS Console — EC2 Session Manager kết quả `/api/health` trả `{"status":"ok","database":"up"}`]**
+![EC2 SSM Session Manager — /api/health trả status ok, database up](../../screenshots/06-session-manager-health.jpg)
 
 ---
 
@@ -125,4 +132,8 @@ aws cloudformation deploy \
 ```
 Mở hộp thư `<YOUR_EMAIL>` và bấm **Confirm subscription** để kích hoạt nhận cảnh báo từ Amazon SNS.
 
-> **[Screenshot: AWS Console — EventBridge Schedules (6 jobs), Lambda Function, SQS DLQ, CloudWatch Alarms & SNS Confirmed Subscription]**
+![Amazon EventBridge Scheduler — 6 lịch cron Enabled trỏ tới Lambda](../../screenshots/07-eventbridge-schedules.jpg)
+
+![AWS Lambda — goldpulse-prod-cron-trigger (Node.js 20.x)](../../screenshots/07-lambda-function.jpg)
+
+![Amazon CloudWatch — 3 Alarms trạng thái OK với Actions enabled](../../screenshots/07-cloudwatch-alarms.jpg)

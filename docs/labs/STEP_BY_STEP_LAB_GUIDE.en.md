@@ -19,7 +19,11 @@ aws cloudformation deploy \
   --template-file infrastructure/cloudformation/01-network-security.yaml \
   --capabilities CAPABILITY_NAMED_IAM
 ```
-> **[Screenshot: AWS Console — VPC Resource Map & Security Groups (No Port 22 SSH, RDS Port 5432 scoped to EC2 SG)]**
+![VPC Resource Map — goldpulse-prod-vpc (2 Public + 2 Private Subnets)](../../screenshots/01-vpc-resource-map.jpg)
+
+![EC2 Security Group — HTTP 80 & HTTPS 443 only, no SSH port 22](../../screenshots/01-sg-ec2.png)
+
+![RDS Security Group — PostgreSQL 5432 restricted to EC2 SG](../../screenshots/01-sg-rds.png)
 
 ---
 
@@ -35,7 +39,9 @@ aws cloudformation deploy \
 
 RDS_ENDPOINT=$(aws cloudformation describe-stacks --region ap-southeast-1 --stack-name goldpulse-prod-02-data --query "Stacks[0].Outputs[?OutputKey=='RdsEndpoint'].OutputValue" --output text)
 ```
-> **[Screenshot: AWS Console — RDS (`Publicly accessible: No`) & ECR Repository]**
+![Amazon RDS PostgreSQL — goldpulse-prod-db (Private Subnet, db.t4g.micro)](../../screenshots/02-rds-database.jpg)
+
+![Amazon ECR Private Repository — goldpulse-web](../../screenshots/02-ecr-repository.png)
 
 ---
 
@@ -45,6 +51,10 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 chmod +x infrastructure/scripts/deploy-ecr.sh
 ./infrastructure/scripts/deploy-ecr.sh ap-southeast-1 "$ACCOUNT_ID" latest
 ```
+
+![Amazon ECR Images — goldpulse-web:latest (90.23 MB)](../../screenshots/03-ecr-images.jpg)
+
+![Amazon ECR Image Details — latest Active](../../screenshots/03-ecr-image-details.jpg)
 
 ---
 
@@ -76,7 +86,7 @@ aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/AUTO_REFRE
 aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/COOKIE_SECURE" --type String --value "false" --overwrite
 aws ssm put-parameter --region ap-southeast-1 --name "/goldpulse/prod/ENABLE_HTTPS_HEADERS" --type String --value "false" --overwrite
 ```
-> **[Screenshot: AWS Console — SSM Parameter Store (`/goldpulse/prod/*`)]**
+![AWS SSM Parameter Store — /goldpulse/prod/* (SecureString & String)](../../screenshots/05-ssm-parameters.jpg)
 
 ---
 
@@ -86,6 +96,8 @@ Connect to `goldpulse-prod-ec2` using **EC2 → Connect → Session Manager**, t
 sudo /usr/local/bin/goldpulse-deploy.sh latest
 docker exec goldpulse-web npx prisma db push --schema=packages/database/prisma/schema.postgresql.prisma
 ```
+
+![EC2 SSM Session Manager — /api/health returns status ok, database up](../../screenshots/06-session-manager-health.jpg)
 
 ---
 
@@ -101,4 +113,8 @@ aws cloudformation deploy \
     AlertEmail="<YOUR_EMAIL>"
 ```
 Confirm the **Amazon SNS** subscription email sent to `<YOUR_EMAIL>`.
-> **[Screenshot: AWS Console — EventBridge Schedules, Lambda, SQS DLQ, CloudWatch Alarms & SNS]**
+![Amazon EventBridge Scheduler — 6 Enabled cron schedules targeting Lambda](../../screenshots/07-eventbridge-schedules.jpg)
+
+![AWS Lambda — goldpulse-prod-cron-trigger (Node.js 20.x)](../../screenshots/07-lambda-function.jpg)
+
+![Amazon CloudWatch — 3 Alarms in OK state with Actions enabled](../../screenshots/07-cloudwatch-alarms.jpg)
