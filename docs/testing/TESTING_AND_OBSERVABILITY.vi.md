@@ -62,7 +62,11 @@ aws lambda invoke \
    | sort @timestamp desc
    | limit 30
    ```
-> **[Screenshot: AWS Console — CloudWatch Logs Insights, CloudWatch Alarm (ALARM state) & Email nhận từ Amazon SNS]**
+![Amazon CloudWatch Logs Insights — log tập trung từ EC2 Web & AWS Lambda Cron](../../screenshots/08-cloudwatch-logs-insights.jpg)
+
+![Amazon CloudWatch Alarm History — goldpulse-prod-lambda-cron-errors chuyển OK -> In alarm -> gửi SNS -> phục hồi OK](../../screenshots/08-cloudwatch-alarm-history.jpg)
+
+![Amazon SNS Email Alert — thư cảnh báo thực tế gửi tới email quản trị viên](../../screenshots/08-sns-alarm-email.jpg)
 
 ---
 

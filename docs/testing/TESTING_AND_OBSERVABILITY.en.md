@@ -46,7 +46,11 @@ fields @timestamp, @logStream, @message
 | sort @timestamp desc
 | limit 30
 ```
-> **[Screenshot: AWS Console — CloudWatch Logs Insights, Alarm History & SNS Alert Email]**
+![Amazon CloudWatch Logs Insights — centralized logs across EC2 Web & AWS Lambda Cron](../../screenshots/08-cloudwatch-logs-insights.jpg)
+
+![Amazon CloudWatch Alarm History — goldpulse-prod-lambda-cron-errors transitioning OK -> In alarm -> SNS action -> OK](../../screenshots/08-cloudwatch-alarm-history.jpg)
+
+![Amazon SNS Email Alert — live alarm email delivered to administrator inbox](../../screenshots/08-sns-alarm-email.jpg)
 
 ## 4. Automated Test Suites
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` to verify all application, Lambda (`aws-lambda-cron.test.ts`), and CloudFormation (`aws-infrastructure.test.ts`) checks pass.
