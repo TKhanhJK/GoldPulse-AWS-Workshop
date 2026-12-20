@@ -97,4 +97,52 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(costVi).toContain('AWS Pricing Calculator');
     expect(costVi).toContain('NAT Gateway');
   });
+
+  it('5. README mục lục AWS Workshop, Lab Guide đồng bộ t3.micro và không chứa liên kết cục bộ file:///', () => {
+    const readme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+    const expectedReadmeLinks = [
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md',
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.vi.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.en.md',
+      'docs/cleanup/CLEANUP_GUIDE.vi.md',
+      'docs/cleanup/CLEANUP_GUIDE.en.md',
+      'infrastructure/cloudformation/01-network-security.yaml',
+      'infrastructure/scripts/cleanup-aws.sh',
+      'demo/DEMO_SCRIPT.vi.md',
+    ];
+
+    for (const link of expectedReadmeLinks) {
+      expect(readme).toContain(link);
+    }
+
+    const labVi = fs.readFileSync(path.join(REPO_ROOT, 'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md'), 'utf8');
+    const labEn = fs.readFileSync(path.join(REPO_ROOT, 'docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md'), 'utf8');
+    expect(labVi).toContain('--parameter-overrides InstanceType=t3.micro');
+    expect(labEn).toContain('--parameter-overrides InstanceType=t3.micro');
+
+    const markdownFilesToAudit = [
+      'README.md',
+      'demo/DEMO_SCRIPT.vi.md',
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md',
+      'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md',
+      'docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md',
+      'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.vi.md',
+      'docs/testing/TESTING_AND_OBSERVABILITY.en.md',
+      'docs/cleanup/CLEANUP_GUIDE.vi.md',
+      'docs/cleanup/CLEANUP_GUIDE.en.md',
+    ];
+
+    for (const relPath of markdownFilesToAudit) {
+      const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+      expect(content).not.toContain('file:///');
+    }
+  });
 });

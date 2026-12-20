@@ -65,12 +65,13 @@ chmod +x infrastructure/scripts/deploy-ecr.sh
 ---
 
 ## Bước 4: Triển khai EC2 Web Server, Elastic IP & Nginx SSE (Stack 03)
+*(Dùng `t3.micro` kèm 2 GB Swap để tương thích AWS Free Tier và khớp bảng chi phí `$37.27/tháng`; có thể đổi sang `t3.small` nếu cần thêm RAM)*
 ```bash
 aws cloudformation deploy \
   --region ap-southeast-1 \
   --stack-name goldpulse-prod-03-compute \
   --template-file infrastructure/cloudformation/03-compute-ec2.yaml \
-  --parameter-overrides InstanceType=t3.small
+  --parameter-overrides InstanceType=t3.micro
 ```
 Lấy địa chỉ Elastic IP của EC2:
 ```bash

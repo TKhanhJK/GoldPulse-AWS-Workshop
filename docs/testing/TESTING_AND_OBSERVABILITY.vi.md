@@ -78,5 +78,5 @@ npm test
 npm run build
 ```
 Bao gồm các bộ kiểm thử chuyên biệt cho AWS:
-- [aws-lambda-cron.test.ts](file:///c:/Users/JIKAYWK/OneDrive/Documents/HK6/AWS/GoldPulse/apps/web/tests/aws-lambda-cron.test.ts): Kiểm thử SSM cache, chống SSRF, Bearer auth và xử lý lỗi 401/500 cho DLQ.
-- [aws-infrastructure.test.ts](file:///c:/Users/JIKAYWK/OneDrive/Documents/HK6/AWS/GoldPulse/apps/web/tests/aws-infrastructure.test.ts): Kiểm thử tính nhất quán của 4 CloudFormation stacks, đủ 6 lịch cron, không mở port 22, RDS private và Nginx SSE config.
+- [aws-lambda-cron.test.ts](../../apps/web/tests/aws-lambda-cron.test.ts): Kiểm thử SSM cache, chống SSRF, Bearer auth và xử lý lỗi 401/500 cho DLQ.
+- [aws-infrastructure.test.ts](../../apps/web/tests/aws-infrastructure.test.ts): Kiểm thử tính nhất quán của 4 CloudFormation stacks, đủ 6 lịch cron, không mở port 22, RDS private và Nginx SSE config.

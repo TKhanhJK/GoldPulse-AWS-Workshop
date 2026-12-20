@@ -53,4 +53,4 @@ fields @timestamp, @logStream, @message
 ![Amazon SNS Email Alert — live alarm email delivered to administrator inbox](../../screenshots/08-sns-alarm-email.jpg)
 
 ## 4. Automated Test Suites
-Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` to verify all application, Lambda (`aws-lambda-cron.test.ts`), and CloudFormation (`aws-infrastructure.test.ts`) checks pass.
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` to verify all application, Lambda ([aws-lambda-cron.test.ts](../../apps/web/tests/aws-lambda-cron.test.ts)), and CloudFormation ([aws-infrastructure.test.ts](../../apps/web/tests/aws-infrastructure.test.ts)) checks pass.

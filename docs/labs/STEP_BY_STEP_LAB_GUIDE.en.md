@@ -59,12 +59,13 @@ chmod +x infrastructure/scripts/deploy-ecr.sh
 ---
 
 ## Step 4: Provision EC2 Web Server, Elastic IP & Nginx SSE Proxy (Stack 03)
+*(Uses `t3.micro` + 2 GB Swap for AWS Free Tier compatibility and parity with the `$37.27/month` estimate; optionally pass `InstanceType=t3.small` for higher headroom)*
 ```bash
 aws cloudformation deploy \
   --region ap-southeast-1 \
   --stack-name goldpulse-prod-03-compute \
   --template-file infrastructure/cloudformation/03-compute-ec2.yaml \
-  --parameter-overrides InstanceType=t3.small
+  --parameter-overrides InstanceType=t3.micro
 
 EIP=$(aws cloudformation describe-stacks --region ap-southeast-1 --stack-name goldpulse-prod-03-compute --query "Stacks[0].Outputs[?OutputKey=='ElasticIpAddress'].OutputValue" --output text)
 ```

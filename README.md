@@ -10,6 +10,29 @@
 
 ---
 
+## ☁️ AWS Workshop (FCAJ — `ap-southeast-1` Singapore)
+
+Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End trên AWS** bằng **4 AWS CloudFormation Stacks** tích hợp **10 dịch vụ AWS** (**Amazon VPC, Amazon EC2 + Elastic IP, Amazon ECR, Amazon RDS for PostgreSQL 16.16 trong Private Subnet, AWS Lambda, Amazon EventBridge Scheduler, Amazon SQS DLQ, AWS SSM Parameter Store & Session Manager, Amazon CloudWatch, Amazon SNS**).
+
+### 📚 Mục lục Tài liệu Workshop Song ngữ (`VI` / `EN`)
+
+| Hạng mục | Tiếng Việt (`vi`) | English (`en`) |
+|---|---|---|
+| **1. Proposal & Kiến trúc Giải pháp** | [PROPOSAL_AND_ARCHITECTURE.vi.md](docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md) | [PROPOSAL_AND_ARCHITECTURE.en.md](docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md) |
+| **2. Hướng dẫn Triển khai Thực hành (Lab Guide)** | [STEP_BY_STEP_LAB_GUIDE.vi.md](docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md) | [STEP_BY_STEP_LAB_GUIDE.en.md](docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md) |
+| **3. Dự toán & Tối ưu Chi phí (`$37.27/tháng`)** | [COST_ESTIMATION_AND_OPTIMIZATION.vi.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md) | [COST_ESTIMATION_AND_OPTIMIZATION.en.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md) |
+| **4. Kiểm thử, Đo lường & Giám sát (Observability)** | [TESTING_AND_OBSERVABILITY.vi.md](docs/testing/TESTING_AND_OBSERVABILITY.vi.md) | [TESTING_AND_OBSERVABILITY.en.md](docs/testing/TESTING_AND_OBSERVABILITY.en.md) |
+| **5. Hướng dẫn Dọn dẹp Tài nguyên (Clean-up)** | [CLEANUP_GUIDE.vi.md](docs/cleanup/CLEANUP_GUIDE.vi.md) | [CLEANUP_GUIDE.en.md](docs/cleanup/CLEANUP_GUIDE.en.md) |
+
+### 🔗 Tài nguyên Hạ tầng, Chi phí & Demo
+- **Infrastructure as Code (4 CloudFormation Stacks)**: [01-network-security.yaml](infrastructure/cloudformation/01-network-security.yaml) · [02-database-ecr.yaml](infrastructure/cloudformation/02-database-ecr.yaml) · [03-compute-ec2.yaml](infrastructure/cloudformation/03-compute-ec2.yaml) · [04-scheduler-observability.yaml](infrastructure/cloudformation/04-scheduler-observability.yaml)
+- **Serverless Cron & Automation Scripts**: [Lambda Cron Trigger](infrastructure/lambda/cron-trigger/index.mjs) · [Nginx SSE Proxy](infrastructure/nginx/goldpulse.conf) · [deploy-ecr.sh](infrastructure/scripts/deploy-ecr.sh) · [cleanup-aws.sh](infrastructure/scripts/cleanup-aws.sh)
+- **AWS Pricing Calculator (Public Share)**: [GoldPulse AWS Workshop — `$37.27/tháng` On-Demand (~`$0.00–$3.65/tháng` Free Tier)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)
+- **Kịch bản & Video Demo**: [demo/DEMO_SCRIPT.vi.md](demo/DEMO_SCRIPT.vi.md) *(Link Video Demo sẽ được cập nhật tại `demo/README.md` sau khi hoàn tất ghi hình)*
+- **Ảnh minh chứng AWS Console & Sơ đồ**: Thư mục [screenshots/](screenshots/) *(đầy đủ Bước 1–7, CloudWatch Logs Insights, Alarm History, SNS Email và AWS Pricing Calculator)*
+
+---
+
 ## 🌟 Tính năng Cốt lõi
 
 1. **Crawler Engine Đa Tài Sản & Tin Tức (`Promise.allSettled` + Retry + Fault Tolerance)**:
@@ -102,7 +125,17 @@ GoldPulse/
 │   ├── types/                       # Shared DTOs & Adapter Interfaces
 │   ├── database/                    # Prisma schema (10 models — SQLite & PostgreSQL), Client singleton, Seed script (7 tests)
 │   └── crawler/                     # Gold (SJC, DOJI, PNJ, BTMC), Coffee (Giacaphe, TinTayNguyen, World) & News (SBV, CafeF, Coffee) Crawler Services & Adapters (23 tests)
-├── docs/                            # PRODUCT_DESIGN.md & TECHNICAL_SPECIFICATION.md
+├── infrastructure/                  # AWS CloudFormation (4 stacks), Lambda Cron Trigger, Nginx SSE & Clean-up scripts
+├── docs/
+│   ├── architecture/                # Proposal & Solution Architecture (vi/en)
+│   ├── labs/                        # Step-by-Step AWS Lab Guide (vi/en)
+│   ├── cost/                        # AWS Cost Estimation & Optimization (vi/en)
+│   ├── testing/                     # Testing, Validation & Observability (vi/en)
+│   ├── cleanup/                     # AWS Resource Clean-up Guide (vi/en)
+│   ├── PRODUCT_DESIGN.md
+│   └── TECHNICAL_SPECIFICATION.md
+├── demo/                            # Kịch bản quay video Demo AWS Workshop
+├── screenshots/                     # Ảnh minh chứng AWS Console, CloudWatch/SNS & Pricing Calculator
 ├── vercel.json                      # Cấu hình 5 Cron Jobs định kỳ
 ├── Dockerfile                       # Multi-stage Next.js standalone container
 └── package.json                     # Workspaces configuration
