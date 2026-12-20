@@ -34,7 +34,19 @@
 - **Luồng Thu thập & Xử lý Định kỳ (Event-Driven Cron)**: `EventBridge Scheduler (6 schedules)` → `AWS Lambda (cron-trigger)` → `SSM Parameter Store (lấy CRON_SECRET)` → `EC2 /api/cron/* (Bearer CRON_SECRET)` → `Crawl SJC/DOJI/PNJ/BTMC/Coffee/RSS` → `Lưu RDS` → `Đẩy SSE & kích hoạt Alert`.
 - **Luồng Xử lý Lỗi & Giám sát**: `EC2 Docker (awslogs) & Lambda` → `CloudWatch Logs (14-day retention)` → `CloudWatch Alarms (EC2 Status, Lambda Errors, SQS DLQ >= 1)` → `Amazon SNS` → `Admin Email`.
 
-## 4. Đánh giá theo AWS Well-Architected Framework
+## 4. Căn cứ Lựa chọn Dịch vụ (Service Selection Rationale)
+
+| Dịch vụ AWS đã chọn | Phương án thay thế đã cân nhắc | Căn cứ lựa chọn (Chi phí / Sẵn sàng / Serverless vs Managed) |
+|---|---|---|
+| **Amazon EC2 (`t3.micro` + Nginx + Docker)** | ECS Fargate + ALB, App Runner, Vercel | Ứng dụng cần giữ kết nối **SSE dài hạn** (`/api/prices/stream`) và bộ nhớ in-memory cho Event Bus; EC2 + Nginx tiết kiệm ~\$22/tháng so với ALB và nằm gọn trong Free Tier (`750h/tháng`). |
+| **Amazon RDS for PostgreSQL 16.16 (`db.t4g.micro`)** | Tự cài PostgreSQL trên EC2, Amazon DynamoDB | Managed Database tự động backup, vá lỗi, mã hóa KMS và tách biệt hoàn toàn vào **Private Subnet**; dữ liệu tài chính/danh mục/RBAC có quan hệ chuẩn hóa phù hợp PostgreSQL hơn NoSQL; chip Graviton `t4g` rẻ hơn ~20% so với `t3`. |
+| **EventBridge Scheduler + AWS Lambda** | Crontab trực tiếp trên EC2, Lambda trong Private VPC + NAT Gateway | Mô hình **Serverless Event-Driven** trả tiền theo lượt (~1.860 lượt/tháng = \$0.00), tách biệt hoàn toàn tải lịch trình khỏi EC2; đặt Lambda ngoài VPC kèm xác thực `CRON_SECRET` giúp **loại bỏ NAT Gateway (tiết kiệm ~\$32.85/tháng)**. |
+| **Amazon SQS (Dead-Letter Queue)** | Chỉ ghi log lỗi thông thường | Đảm bảo **Reliability / Fault Tolerance**: giữ lại sự kiện cron lỗi sau 2 lần retry thất bại (retention 14 ngày, mã hóa SSE) để xử lý lại và kích hoạt CloudWatch Alarm tức thì. |
+| **AWS SSM (Parameter Store & Session Manager)** | AWS Secrets Manager (\$0.40/secret/tháng), SSH Bastion Host | Parameter Store Standard hỗ trợ `SecureString` mã hóa KMS miễn phí **\$0/tháng** (tiết kiệm so với Secrets Manager); Session Manager thay thế hoàn toàn SSH, cho phép **đóng 100% port 22**. |
+| **Amazon ECR** | Docker Hub Public/Private | Tích hợp IAM Role native với EC2 không cần lưu mật khẩu Docker, bật **Scan on Push** và **Lifecycle Policy (max 5 images)** giữ chi phí chỉ ~\$0.05/tháng. |
+| **Amazon CloudWatch + Amazon SNS** | Tự dựng ELK/Prometheus trên EC2 | Dịch vụ Managed Observability tích hợp sẵn `awslogs` từ Docker và Lambda, 3 Alarms + Email SNS nằm trong gói Always Free (**\$0–\$1/tháng**), không tốn RAM của EC2. |
+
+## 5. Đánh giá theo AWS Well-Architected Framework
 
 | Trụ cột | Giải pháp áp dụng trong GoldPulse AWS |
 |---|---|
@@ -45,7 +57,7 @@
 | **Cost Optimization** | Không dùng NAT Gateway (tiết kiệm ~\$32/tháng) nhờ mô hình Lambda gọi API `/api/cron/*` có xác thực `CRON_SECRET`; tận dụng Free Tier cho RDS `db.t4g.micro`, Lambda, EventBridge, SQS, SNS; ECR Lifecycle giữ tối đa 5 images; CloudWatch Log retention 14 ngày; có script Clean-up triệt để. |
 | **Sustainability** | *(Ghi nhận checklist)* Dùng `db.t4g.micro` (AWS Graviton ARM64 tiết kiệm điện năng), Lambda serverless không chạy idle, và chính sách retention dữ liệu/log/image tránh lưu trữ dư thừa. |
 
-## 5. Kế hoạch Thực hiện & Quản trị Rủi ro
+## 6. Kế hoạch Thực hiện & Quản trị Rủi ro
 
 ### Timeline (4 Giai đoạn)
 1. **Tuần 1**: Khảo sát mã nguồn, điều chỉnh Dockerfile (`public/`, `HEALTHCHECK`), cấu hình HTTP/HTTPS linh hoạt cho EC2, và viết Lambda Cron Trigger + Unit Tests.
