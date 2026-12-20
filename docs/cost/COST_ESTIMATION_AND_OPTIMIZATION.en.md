@@ -1,7 +1,7 @@
 # Cost Estimation & Optimization
 
 > **Target Region**: `ap-southeast-1` (Asia Pacific - Singapore)  
-> **Reference Tool**: [AWS Pricing Calculator](https://calculator.aws/) *(Estimate date: December 20, 2026 — On-Demand total **\$37.27/month**, **\$447.24/year**, **\$0.00 upfront**)*
+> **Public AWS Pricing Calculator Estimate**: [GoldPulse AWS Workshop (ap-southeast-1)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4) *(Estimate date: December 20, 2026 — On-Demand total **\$37.27/month**, **\$447.24/year**, **\$0.00 upfront**)*
 
 ![AWS Pricing Calculator — GoldPulse Monthly Estimate in Asia Pacific (Singapore): \$37.27/month](../../screenshots/aws-pricing-calculator.jpg)
 

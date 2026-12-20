@@ -1,7 +1,7 @@
 # Dự toán & Tối ưu Chi phí (Cost Estimation & Optimization)
 
 > **Region tính toán**: `ap-southeast-1` (Asia Pacific - Singapore)  
-> **Công cụ đối chiếu**: [AWS Pricing Calculator](https://calculator.aws/) *(Ngày ước tính: 20/12/2026 — tổng On-Demand **\$37.27/tháng**, **\$447.24/năm**, trả trước **\$0.00**)*
+> **Link công khai AWS Pricing Calculator**: [GoldPulse AWS Workshop (ap-southeast-1)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4) *(Ngày ước tính: 20/12/2026 — tổng On-Demand **\$37.27/tháng**, **\$447.24/năm**, trả trước **\$0.00**)*
 
 ![AWS Pricing Calculator — Tổng chi phí GoldPulse tại Asia Pacific (Singapore): \$37.27/tháng](../../screenshots/aws-pricing-calculator.jpg)
 
