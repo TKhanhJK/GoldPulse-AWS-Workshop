@@ -23,6 +23,7 @@ Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End
 | **3. Dự toán & Tối ưu Chi phí (`$37.27/tháng`)** | [COST_ESTIMATION_AND_OPTIMIZATION.vi.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md) | [COST_ESTIMATION_AND_OPTIMIZATION.en.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md) |
 | **4. Kiểm thử, Đo lường & Giám sát (Observability)** | [TESTING_AND_OBSERVABILITY.vi.md](docs/testing/TESTING_AND_OBSERVABILITY.vi.md) | [TESTING_AND_OBSERVABILITY.en.md](docs/testing/TESTING_AND_OBSERVABILITY.en.md) |
 | **5. Hướng dẫn Dọn dẹp Tài nguyên (Clean-up)** | [CLEANUP_GUIDE.vi.md](docs/cleanup/CLEANUP_GUIDE.vi.md) | [CLEANUP_GUIDE.en.md](docs/cleanup/CLEANUP_GUIDE.en.md) |
+| **6. File Summary nộp nhóm FCAJ Submission** | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) *(Song ngữ tóm lược EN/VI)* | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) |
 
 ### 🔗 Tài nguyên Hạ tầng, Chi phí & Demo
 - **Infrastructure as Code (4 CloudFormation Stacks)**: [01-network-security.yaml](infrastructure/cloudformation/01-network-security.yaml) · [02-database-ecr.yaml](infrastructure/cloudformation/02-database-ecr.yaml) · [03-compute-ec2.yaml](infrastructure/cloudformation/03-compute-ec2.yaml) · [04-scheduler-observability.yaml](infrastructure/cloudformation/04-scheduler-observability.yaml)

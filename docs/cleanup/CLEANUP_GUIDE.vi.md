@@ -1,12 +1,18 @@
 # Hướng dẫn Dọn dẹp Tài nguyên (Clean-up Guide)
 
+> Phiên bản tiếng Anh: [CLEANUP_GUIDE.en.md](./CLEANUP_GUIDE.en.md) · Dự toán chi phí: [COST_ESTIMATION_AND_OPTIMIZATION.vi.md](../cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md)
+
 Để tránh phát sinh chi phí ngoài ý muốn sau khi hoàn tất bài Workshop và quay video Demo, hãy xóa toàn bộ tài nguyên theo **đúng thứ tự ngược** (`Stack 04 → 03 → 02 → 01 → SSM Parameters`).
+
+---
 
 ## Cách 1: Dọn dẹp tự động bằng Script (Khuyên dùng)
 ```bash
 chmod +x infrastructure/scripts/cleanup-aws.sh
 ./infrastructure/scripts/cleanup-aws.sh ap-southeast-1 prod
 ```
+
+---
 
 ## Cách 2: Dọn dẹp thủ công từng bước (AWS CLI / Console)
 
@@ -45,10 +51,24 @@ for name in $(aws ssm get-parameters-by-path --region ap-southeast-1 --path "/go
 done
 ```
 
-## Checklist Xác minh 0 Chi phí trên AWS Console
+---
+
+## Xác minh 0 Tài nguyên & 0 Chi phí (AWS CLI & Console)
+
+### Lệnh kiểm tra nhanh qua AWS CLI
+```bash
+aws cloudformation list-stacks --region ap-southeast-1 --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE --query "StackSummaries[?starts_with(StackName, 'goldpulse')].StackName"
+aws ec2 describe-addresses --region ap-southeast-1 --query "Addresses[*].PublicIp"
+aws rds describe-db-instances --region ap-southeast-1 --query "DBInstances[?DBInstanceIdentifier=='goldpulse-prod-db'].DBInstanceIdentifier"
+aws ssm get-parameters-by-path --region ap-southeast-1 --path "/goldpulse/prod/" --query "Parameters[*].Name"
+```
+**Kỳ vọng**: Tất cả các lệnh trên đều trả về mảng rỗng `[]`.
+
+### Checklist Xác minh trên AWS Console
 - [ ] **EC2 → Instances**: Không còn instance `goldpulse-prod-ec2` đang `running`.
-- [ ] **EC2 → Elastic IPs**: Không còn Elastic IP nào bị bỏ trống (unassociated EIP sẽ bị tính phí!).
-- [ ] **RDS → Databases & Snapshots**: Không còn DB `goldpulse-prod-db` và xóa manual snapshots (nếu có).
-- [ ] **ECR → Repositories**: Repository `goldpulse-web` đã bị xóa.
+- [ ] **EC2 → Elastic IPs**: Không còn Elastic IP nào bị bỏ trống (`unassociated EIP` sẽ bị tính phí `\$0.005/giờ`).
+- [ ] **RDS → Databases & Snapshots**: Không còn DB `goldpulse-prod-db` và đã xóa manual snapshots (nếu có).
+- [ ] **ECR → Repositories**: Repository `goldpulse-web` đã bị xóa hoàn toàn.
 - [ ] **CloudWatch → Log Groups & Alarms**: Không còn Log Group `/goldpulse/prod/web`, `/aws/lambda/goldpulse-prod-cron-trigger` và 3 Alarms.
-- [ ] **EventBridge → Schedules & SQS → Queues**: Đã xóa sạch 6 schedules và queue `goldpulse-prod-cron-dlq`.
+- [ ] **EventBridge → Schedules & SQS → Queues**: Đã xóa sạch 6 schedules, queue `goldpulse-prod-cron-dlq` và SNS topic `goldpulse-prod-ops-alerts`.
+- [ ] **SSM → Parameter Store**: Không còn tham số nào dưới `/goldpulse/prod/*`.

@@ -111,6 +111,7 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
       'docs/testing/TESTING_AND_OBSERVABILITY.en.md',
       'docs/cleanup/CLEANUP_GUIDE.vi.md',
       'docs/cleanup/CLEANUP_GUIDE.en.md',
+      'docs/summary/FCAJ_WORKSHOP_SUMMARY.md',
       'infrastructure/cloudformation/01-network-security.yaml',
       'infrastructure/scripts/cleanup-aws.sh',
       'demo/DEMO_SCRIPT.vi.md',
@@ -138,11 +139,23 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
       'docs/testing/TESTING_AND_OBSERVABILITY.en.md',
       'docs/cleanup/CLEANUP_GUIDE.vi.md',
       'docs/cleanup/CLEANUP_GUIDE.en.md',
+      'docs/summary/FCAJ_WORKSHOP_SUMMARY.md',
     ];
 
+    const imgRegex = /!\[[^\]]*\]\(([^)]+)\)/g;
     for (const relPath of markdownFilesToAudit) {
-      const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+      const fullPath = path.join(REPO_ROOT, relPath);
+      const content = fs.readFileSync(fullPath, 'utf8');
       expect(content).not.toContain('file:///');
+
+      let match: RegExpExecArray | null;
+      while ((match = imgRegex.exec(content)) !== null) {
+        const target = match[1];
+        if (!target.startsWith('http://') && !target.startsWith('https://')) {
+          const resolved = path.resolve(path.dirname(fullPath), target);
+          expect(fs.existsSync(resolved), `Missing image ${target} referenced in ${relPath}`).toBe(true);
+        }
+      }
     }
 
     const archDiagramPath = path.join(REPO_ROOT, 'screenshots/architecture-diagram.jpg');
@@ -162,5 +175,64 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(readme).toContain('screenshots/architecture-diagram.jpg');
     expect(archVi).not.toContain('CHÈN HÌNH SƠ ĐỒ');
     expect(archEn).not.toContain('INSERT SELF-DRAWN ARCHITECTURE DIAGRAM');
+  });
+
+  it('6. Đầy đủ chuẩn FCAJ: Service Selection, 5+1 Well-Architected Pillars, Cost Governance & File Summary .md', () => {
+    const archVi = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md'),
+      'utf8'
+    );
+    const archEn = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md'),
+      'utf8'
+    );
+    const costVi = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md'),
+      'utf8'
+    );
+    const costEn = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md'),
+      'utf8'
+    );
+    const summaryPath = path.join(REPO_ROOT, 'docs/summary/FCAJ_WORKSHOP_SUMMARY.md');
+    expect(fs.existsSync(summaryPath)).toBe(true);
+    const summary = fs.readFileSync(summaryPath, 'utf8');
+
+    const pillars = [
+      'Operational Excellence',
+      'Security',
+      'Reliability',
+      'Performance Efficiency',
+      'Cost Optimization',
+      'Sustainability',
+    ];
+
+    for (const pillar of pillars) {
+      expect(archVi).toContain(pillar);
+      expect(archEn).toContain(pillar);
+      expect(summary).toContain(pillar);
+    }
+
+    // Service Selection Rationale & Troubleshooting present in both proposals
+    expect(archVi).toContain('Service Selection Rationale');
+    expect(archEn).toContain('Service Selection Rationale');
+    expect(archVi).toContain('Troubleshooting');
+    expect(archEn).toContain('Troubleshooting');
+    expect(archVi).toContain('37.27');
+    expect(archEn).toContain('37.27');
+
+    // Cost Governance (AWS Budgets, Scenarios, Pricing Calculator public link)
+    for (const doc of [costVi, costEn, summary]) {
+      expect(doc).toContain('https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
+      expect(doc).toContain('37.27');
+      expect(doc).toContain('AWS Budgets');
+    }
+
+    // Summary .md references all 4 CloudFormation stacks & cleanup script
+    expect(summary).toContain('01-network-security.yaml');
+    expect(summary).toContain('02-database-ecr.yaml');
+    expect(summary).toContain('03-compute-ec2.yaml');
+    expect(summary).toContain('04-scheduler-observability.yaml');
+    expect(summary).toContain('cleanup-aws.sh');
   });
 });
