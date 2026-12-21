@@ -144,5 +144,23 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
       const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
       expect(content).not.toContain('file:///');
     }
+
+    const archDiagramPath = path.join(REPO_ROOT, 'screenshots/architecture-diagram.jpg');
+    expect(fs.existsSync(archDiagramPath)).toBe(true);
+    expect(fs.statSync(archDiagramPath).size).toBeGreaterThan(10_000);
+
+    const archVi = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md'),
+      'utf8'
+    );
+    const archEn = fs.readFileSync(
+      path.join(REPO_ROOT, 'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md'),
+      'utf8'
+    );
+    expect(archVi).toContain('../../screenshots/architecture-diagram.jpg');
+    expect(archEn).toContain('../../screenshots/architecture-diagram.jpg');
+    expect(readme).toContain('screenshots/architecture-diagram.jpg');
+    expect(archVi).not.toContain('CHÈN HÌNH SƠ ĐỒ');
+    expect(archEn).not.toContain('INSERT SELF-DRAWN ARCHITECTURE DIAGRAM');
   });
 });

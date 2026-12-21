@@ -7,7 +7,7 @@
 ## 0. Checklist Chuẩn bị Trước Khi Bấm Quay (Mở sẵn các Tab)
 
 Mở sẵn trình duyệt (khuyến nghị phóng to `110%`, tắt thanh bookmarks thừa) theo đúng thứ tự 7 tab:
-1. **Tab 1**: Sơ đồ kiến trúc `screenshots/architecture-diagram.png` (sau khi bạn vẽ xong).
+1. **Tab 1**: Sơ đồ kiến trúc `screenshots/architecture-diagram.jpg`.
 2. **Tab 2**: AWS Console (`ap-southeast-1`) → **CloudFormation → Stacks** (thấy đủ 4 stacks `goldpulse-prod-01..04`).
 3. **Tab 3**: AWS Console → **VPC → `goldpulse-prod-vpc` → Resource map** (mở sẵn thêm 1 tab nhỏ Security Groups & RDS `Publicly accessible: No` hoặc SSM Parameter Store).
 4. **Tab 4**: AWS Console → **EventBridge → Schedules** (6 lịch `Enabled`) + **CloudWatch → Alarms** (tab History của `goldpulse-prod-lambda-cron-errors` & Logs Insights).

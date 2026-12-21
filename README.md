@@ -29,7 +29,9 @@ Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End
 - **Serverless Cron & Automation Scripts**: [Lambda Cron Trigger](infrastructure/lambda/cron-trigger/index.mjs) · [Nginx SSE Proxy](infrastructure/nginx/goldpulse.conf) · [deploy-ecr.sh](infrastructure/scripts/deploy-ecr.sh) · [cleanup-aws.sh](infrastructure/scripts/cleanup-aws.sh)
 - **AWS Pricing Calculator (Public Share)**: [GoldPulse AWS Workshop — `$37.27/tháng` On-Demand (~`$0.00–$3.65/tháng` Free Tier)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)
 - **Kịch bản & Video Demo**: [demo/DEMO_SCRIPT.vi.md](demo/DEMO_SCRIPT.vi.md) *(Link Video Demo sẽ được cập nhật tại `demo/README.md` sau khi hoàn tất ghi hình)*
-- **Ảnh minh chứng AWS Console & Sơ đồ**: Thư mục [screenshots/](screenshots/) *(đầy đủ Bước 1–7, CloudWatch Logs Insights, Alarm History, SNS Email và AWS Pricing Calculator)*
+- **Ảnh minh chứng AWS Console & Sơ đồ**: Thư mục [screenshots/](screenshots/) *(gồm sơ đồ kiến trúc, Bước 1–7, CloudWatch Logs Insights, Alarm History, SNS Email và AWS Pricing Calculator)*
+
+![GoldPulse AWS Production Architecture (ap-southeast-1)](screenshots/architecture-diagram.jpg)
 
 ---
 
