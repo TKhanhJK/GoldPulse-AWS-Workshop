@@ -175,11 +175,12 @@
 | **Single-AZ Compute/DB Outage under High Traffic** | Low *(Workshop scope)* | VPC pre-provisioned across 2 AZs (`Public/Private Subnet A & B`) so upgrading to ALB + ASG + Multi-AZ RDS requires zero network redesign. |
 
 ### 7.3. Real-World Troubleshooting & Lessons Learned
-During live deployment in `ap-southeast-1`, four production issues were diagnosed and resolved:
+During live deployment and teardown in `ap-southeast-1`, five production issues were diagnosed and resolved:
 1. **Build-time HSTS & CSP `upgrade-insecure-requests` Breaking HTTP Static Assets**: Running the production container behind an HTTP-only Elastic IP initially caused browsers to upgrade CSS/JS URLs to `https://` and fail. **Resolution**: Parameterized `ENABLE_HTTPS_HEADERS=false` / `COOKIE_SECURE=false` in SSM and added `proxy_hide_header` plus HTTP-compatible CSP headers in `infrastructure/nginx/goldpulse.conf` and Stack 03.
 2. **RDS Free Tier Rejection on Backup Retention & Engine Version**: Defaulting `BackupRetentionPeriod` to 7 days or pinning an unsupported minor version triggered CloudFormation rollbacks on Free Tier accounts. **Resolution**: Parameterized `DbEngineVersion` (default `'16.16'`) and `BackupRetentionPeriod` (default `1` day for Free Tier, easily raised to `7` on paid tiers).
 3. **Memory Pressure on 1 GiB `t3.micro` Running Docker + Crawlers**: Concurrent Next.js SSR, Nginx, and crawlers risked OOM on 1 GiB RAM. **Resolution**: Provisioned **2 GB Swap** automatically in Stack 03 `UserData`, disabled redundant EC2 background refresh (`AUTO_REFRESH_PRICES_INTERVAL_MS=0`), and offloaded all 6 cron jobs to Lambda.
 4. **Default Nginx Buffering Stalling `/api/prices/stream` SSE**: Default proxy buffering delayed initial SSE snapshots. **Resolution**: Added a dedicated `/api/prices/stream` Nginx block with `proxy_buffering off`, `proxy_cache off`, and `proxy_read_timeout 3600s`.
+5. **CloudFormation `DELETE_FAILED` on `EcrRepository` During Clean-up**: Docker BuildKit multi-arch manifests/attestations caused single-digest deletions to leave child digests behind. **Resolution**: Passed the complete `aws ecr list-images --query "imageIds"` JSON array to `aws ecr batch-delete-image` until empty before deleting Stack 02, achieving verified 100% zero-resource teardown.
 
 ### 7.4. Future Roadmap
 - **Custom Domain & TLS**: Attach **Amazon Route 53** + **AWS ACM / Let's Encrypt** TLS certificates, re-enable `COOKIE_SECURE=true` and `ENABLE_HTTPS_HEADERS=true`, and add **AWS WAF** for bot/DDoS protection.

@@ -22,9 +22,9 @@ Bài thực hành hướng dẫn triển khai hoàn chỉnh **GoldPulse** (nền
   - `AWS CLI v2` đã cấu hình (`aws configure` và kiểm tra bằng `aws sts get-caller-identity`).
   - `Docker Desktop` (hỗ trợ build `--platform linux/amd64`).
   - `Git`, `OpenSSL` (hoặc Git Bash/WSL trên Windows) và `Node.js 20+`.
-- **Clone mã nguồn (nhánh `aws-workshop`)**:
+- **Clone mã nguồn (nhánh mặc định `main`, đồng bộ với `aws-workshop`)**:
   ```bash
-  git clone -b aws-workshop https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git
+  git clone https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git
   cd GoldPulse-AWS-Workshop
   ```
 

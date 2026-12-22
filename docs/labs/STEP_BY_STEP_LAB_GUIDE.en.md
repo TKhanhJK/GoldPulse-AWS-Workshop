@@ -19,9 +19,9 @@ This hands-on lab deploys **GoldPulse** (a real-time Vietnam Gold & Coffee track
 ## 0. Prerequisites
 - **AWS Account**: **MFA enabled**, IAM User/Role permitted to deploy CloudFormation, VPC, EC2, RDS, ECR, Lambda, EventBridge Scheduler, SQS, SNS, SSM, IAM, and CloudWatch in `ap-southeast-1`.
 - **Local Tools**: `AWS CLI v2` (`aws configure` verified via `aws sts get-caller-identity`), `Docker Desktop` (`--platform linux/amd64` support), `Git`, `OpenSSL`, and `Node.js 20+`.
-- **Clone Repository (`aws-workshop` branch)**:
+- **Clone Repository (default `main` branch, synced with `aws-workshop`)**:
   ```bash
-  git clone -b aws-workshop https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git
+  git clone https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git
   cd GoldPulse-AWS-Workshop
   ```
 

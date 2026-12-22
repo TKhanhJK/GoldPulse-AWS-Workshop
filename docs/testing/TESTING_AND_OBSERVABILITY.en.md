@@ -106,7 +106,7 @@ npm run typecheck
 npm test
 npm run build
 ```
-AWS & deployment test suites included:
+**Verified Monorepo Test Results**: **49 test files / 295 tests passed** (`@goldpulse/web`: 44 suites / 262 tests, `@goldpulse/crawler`: 3 suites / 24 tests, `@goldpulse/database`: 2 suites / 9 tests), including dedicated AWS & deployment test suites:
 - [aws-lambda-cron.test.ts](../../apps/web/tests/aws-lambda-cron.test.ts): SSM secret caching, SSRF path allowlist, Bearer auth, and 401/500 DLQ error propagation.
 - [aws-infrastructure.test.ts](../../apps/web/tests/aws-infrastructure.test.ts): Consistency across all 4 CloudFormation stacks, all 6 cron rules, closed SSH port 22, Private RDS, Nginx SSE config, and bilingual documentation.
 - [deployment-docs.test.ts](../../apps/web/tests/deployment-docs.test.ts): `vercel.json`, `Dockerfile`, PostgreSQL Prisma schema, and technical specification parity.

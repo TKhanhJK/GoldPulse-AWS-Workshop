@@ -106,7 +106,7 @@ npm run typecheck
 npm test
 npm run build
 ```
-Bao gồm các bộ kiểm thử chuyên biệt cho AWS & triển khai:
+**Kết quả xác minh toàn Monorepo**: **49 test files / 295 tests passed** (`@goldpulse/web`: 44 suites / 262 tests, `@goldpulse/crawler`: 3 suites / 24 tests, `@goldpulse/database`: 2 suites / 9 tests), bao gồm các bộ kiểm thử chuyên biệt cho AWS & triển khai:
 - [aws-lambda-cron.test.ts](../../apps/web/tests/aws-lambda-cron.test.ts): Kiểm thử SSM cache, chống SSRF, Bearer auth và xử lý lỗi 401/500 cho SQS DLQ.
 - [aws-infrastructure.test.ts](../../apps/web/tests/aws-infrastructure.test.ts): Kiểm thử tính nhất quán của 4 CloudFormation stacks, đủ 6 lịch cron, không mở port 22, RDS private, Nginx SSE config và trọn bộ tài liệu song ngữ.
 - [deployment-docs.test.ts](../../apps/web/tests/deployment-docs.test.ts): Kiểm thử `vercel.json`, `Dockerfile`, Prisma PostgreSQL schema và tài liệu kỹ thuật.

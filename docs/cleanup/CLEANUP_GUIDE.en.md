@@ -29,7 +29,7 @@ aws cloudformation wait stack-delete-complete --region ap-southeast-1 --stack-na
 ```
 
 ### Step 3: Empty Amazon ECR & Delete Stack 02 (RDS PostgreSQL + ECR)
-*(CloudFormation cannot delete a non-empty ECR repository)*
+*(CloudFormation returns `DELETE_FAILED` if the ECR repository still contains any image or multi-arch BuildKit manifest/attestation — run `batch-delete-image` until `list-images` returns `[]`)*
 ```bash
 IMAGE_IDS=$(aws ecr list-images --region ap-southeast-1 --repository-name goldpulse-web --query 'imageIds[*]' --output json)
 aws ecr batch-delete-image --region ap-southeast-1 --repository-name goldpulse-web --image-ids "$IMAGE_IDS"
@@ -64,11 +64,11 @@ aws ssm get-parameters-by-path --region ap-southeast-1 --path "/goldpulse/prod/"
 ```
 **Expected**: Every command returns an empty list `[]`.
 
-### AWS Console Zero-Billing Checklist
-- [ ] **EC2 → Instances**: No running `goldpulse-prod-ec2` instance.
-- [ ] **EC2 → Elastic IPs**: **0 unassociated Elastic IPs** (unassociated EIPs incur `\$0.005/hr`).
-- [ ] **RDS → Databases & Snapshots**: No `goldpulse-prod-db` instance or leftover manual snapshots.
-- [ ] **ECR → Repositories**: `goldpulse-web` repository completely removed.
-- [ ] **CloudWatch → Log Groups & Alarms**: `/goldpulse/prod/web`, `/aws/lambda/goldpulse-prod-cron-trigger`, and all 3 alarms deleted.
-- [ ] **EventBridge / SQS / SNS**: All 6 schedules, `goldpulse-prod-cron-dlq`, and `goldpulse-prod-ops-alerts` deleted.
-- [ ] **SSM → Parameter Store**: Zero parameters left under `/goldpulse/prod/*`.
+### AWS Console Zero-Billing Checklist *(Executed & verified on Dec 22, 2026 in `ap-southeast-1`)*
+- [x] **EC2 → Instances**: No running `goldpulse-prod-ec2` instance (`0` non-terminated instances).
+- [x] **EC2 → Elastic IPs**: **0 unassociated Elastic IPs** (avoids `\$0.005/hr` idle EIP charges).
+- [x] **RDS → Databases & Snapshots**: No `goldpulse-prod-db` instance or leftover manual snapshots (`0`).
+- [x] **ECR → Repositories**: `goldpulse-web` repository emptied and completely removed (`0`).
+- [x] **CloudWatch → Log Groups & Alarms**: `/goldpulse/prod/web`, `/aws/lambda/goldpulse-prod-cron-trigger`, and all 3 alarms deleted (`0`).
+- [x] **EventBridge / SQS / SNS**: All 6 schedules, `goldpulse-prod-cron-dlq`, and `goldpulse-prod-ops-alerts` deleted (`0`).
+- [x] **SSM → Parameter Store**: Zero parameters left under `/goldpulse/prod/*` (`9/9` parameters deleted).

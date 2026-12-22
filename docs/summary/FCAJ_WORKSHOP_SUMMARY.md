@@ -10,7 +10,7 @@
 |---|---|
 | **Tên Workshop / Project Name** | **GoldPulse on AWS** — Real-time Vietnam Gold & Coffee Market Tracking, AI Forecasting, Portfolio Valuation & Event-Driven Alerting Platform |
 | **AWS Region** | `ap-southeast-1` (Asia Pacific - Singapore) |
-| **Repository (IaC & Source Code)** | `https://github.com/TKhanhJK/GoldPulse-AWS-Workshop` *(nhánh `aws-workshop`)* |
+| **Repository (IaC & Source Code)** | `https://github.com/TKhanhJK/GoldPulse-AWS-Workshop` *(nhánh chính `main` & `aws-workshop`)* |
 | **Số dịch vụ AWS tích hợp** | **10 dịch vụ cốt lõi + AWS IAM** *(11 khối dịch vụ trên sơ đồ)*: Amazon VPC, Amazon EC2 (Elastic IP), Amazon ECR, Amazon RDS for PostgreSQL 16.16, AWS Lambda, Amazon EventBridge Scheduler, Amazon SQS (DLQ), AWS Systems Manager (Parameter Store & Session Manager), Amazon CloudWatch, Amazon SNS, AWS IAM |
 | **Infrastructure as Code (IaC)** | **4 AWS CloudFormation Stacks** phân tầng (`01-network` → `02-data` → `03-compute` → `04-scheduler`), tái lập 100% |
 | **Sơ đồ Kiến trúc & File `.xml`** | Tự thiết kế bằng draw.io (bộ AWS4 Icons chính thức): [screenshots/architecture-diagram.jpg](../../screenshots/architecture-diagram.jpg) *(Nộp kèm file `.xml` xuất trực tiếp từ bản draw.io tự vẽ trên FCAJ Submission)* |
@@ -95,8 +95,8 @@
 | **Testing & SNS Alert** | `08-cloudwatch-logs-insights.jpg`, `08-cloudwatch-alarm-history.jpg`, `08-sns-alarm-email.jpg` | Log tập trung EC2+Lambda, test `FORBIDDEN_PATH` kích hoạt Alarm → Email SNS thật |
 
 ### 6.2. Kiểm thử Tự động & Dọn dẹp Tài nguyên (Clean-up)
-- **Automated Verification**: `npm run lint`, `npm run typecheck`, `npm test` (bao gồm `aws-infrastructure.test.ts`, `aws-lambda-cron.test.ts`, `deployment-docs.test.ts` và toàn bộ bộ test ứng dụng/crawler/database).
-- **Clean-up 0 Chi phí**: Script tự động `./infrastructure/scripts/cleanup-aws.sh ap-southeast-1 prod` xóa theo đúng thứ tự ngược `Stack 04 → 03 → Empty ECR & Stack 02 → Stack 01 → SSM Parameters` kèm checklist xác minh 0 tài nguyên sót lại ([CLEANUP_GUIDE.vi.md](../cleanup/CLEANUP_GUIDE.vi.md) / [EN](../cleanup/CLEANUP_GUIDE.en.md)).
+- **Automated Verification**: `npm run lint`, `npm run typecheck`, `npm test` (**49 test files / 295 tests passed**: `@goldpulse/web` 262 + `@goldpulse/crawler` 24 + `@goldpulse/database` 9 — bao gồm `aws-infrastructure.test.ts`, `aws-lambda-cron.test.ts`, `deployment-docs.test.ts`).
+- **Clean-up 0 Chi phí (Đã thực thi & xác minh ngày 22/12/2026)**: Đã xóa toàn bộ tài nguyên theo đúng thứ tự ngược `Stack 04 → 03 → Empty ECR & Stack 02 → Stack 01 → 9/9 SSM Parameters` ([cleanup-aws.sh](../../infrastructure/scripts/cleanup-aws.sh)) và kiểm toán AWS CLI xác nhận **0 CFN Stacks, 0 EC2, 0 Elastic IPs, 0 RDS/Snapshots, 0 ECR, 0 CloudWatch Logs/Alarms, 0 EventBridge/SQS/SNS, 0 SSM Parameters** ([CLEANUP_GUIDE.vi.md](../cleanup/CLEANUP_GUIDE.vi.md) / [EN](../cleanup/CLEANUP_GUIDE.en.md)).
 
 ---
 

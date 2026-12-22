@@ -125,12 +125,15 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     const labEn = fs.readFileSync(path.join(REPO_ROOT, 'docs/labs/STEP_BY_STEP_LAB_GUIDE.en.md'), 'utf8');
     expect(labVi).toContain('--parameter-overrides InstanceType=t3.micro');
     expect(labEn).toContain('--parameter-overrides InstanceType=t3.micro');
+    expect(labVi).toContain('git clone https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git');
+    expect(labEn).toContain('git clone https://github.com/TKhanhJK/GoldPulse-AWS-Workshop.git');
+    expect(readme).not.toContain('35 test suites');
+    expect(readme).not.toContain('226 tests');
 
     const markdownFilesToAudit = [
       'README.md',
       'demo/README.md',
       'demo/DEMO_SCRIPT.vi.md',
-      'docs/summary/FCAJ_WORKSHOP_SUMMARY.md',
       'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md',
       'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md',
       'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md',

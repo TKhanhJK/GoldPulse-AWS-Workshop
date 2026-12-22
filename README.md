@@ -12,7 +12,7 @@
 
 ## ☁️ AWS Workshop (FCAJ — `ap-southeast-1` Singapore)
 
-Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End trên AWS** bằng **4 AWS CloudFormation Stacks** tích hợp **10 dịch vụ AWS** (**Amazon VPC, Amazon EC2 + Elastic IP, Amazon ECR, Amazon RDS for PostgreSQL 16.16 trong Private Subnet, AWS Lambda, Amazon EventBridge Scheduler, Amazon SQS DLQ, AWS SSM Parameter Store & Session Manager, Amazon CloudWatch, Amazon SNS**).
+Repository **GoldPulse AWS Workshop** *(đã hợp nhất đầy đủ trên nhánh chính `main` và `aws-workshop`)* đóng gói toàn bộ hạ tầng **Production End-to-End trên AWS** bằng **4 AWS CloudFormation Stacks** tích hợp **10 dịch vụ AWS + AWS IAM** (**Amazon VPC, Amazon EC2 + Elastic IP, Amazon ECR, Amazon RDS for PostgreSQL 16.16 trong Private Subnet, AWS Lambda, Amazon EventBridge Scheduler, Amazon SQS DLQ, AWS SSM Parameter Store & Session Manager, Amazon CloudWatch, Amazon SNS, AWS IAM**).
 
 ### 📚 Mục lục Tài liệu Workshop Song ngữ (`VI` / `EN`)
 
@@ -23,6 +23,7 @@ Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End
 | **3. Dự toán & Tối ưu Chi phí (`$37.27/tháng`)** | [COST_ESTIMATION_AND_OPTIMIZATION.vi.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md) | [COST_ESTIMATION_AND_OPTIMIZATION.en.md](docs/cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md) |
 | **4. Kiểm thử, Đo lường & Giám sát (Observability)** | [TESTING_AND_OBSERVABILITY.vi.md](docs/testing/TESTING_AND_OBSERVABILITY.vi.md) | [TESTING_AND_OBSERVABILITY.en.md](docs/testing/TESTING_AND_OBSERVABILITY.en.md) |
 | **5. Hướng dẫn Dọn dẹp Tài nguyên (Clean-up)** | [CLEANUP_GUIDE.vi.md](docs/cleanup/CLEANUP_GUIDE.vi.md) | [CLEANUP_GUIDE.en.md](docs/cleanup/CLEANUP_GUIDE.en.md) |
+| **6. Tóm tắt Nộp bài FCAJ (Group Summary)** | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) |
 | **6. File Summary nộp nhóm FCAJ Submission** | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) *(Song ngữ tóm lược EN/VI)* | [FCAJ_WORKSHOP_SUMMARY.md](docs/summary/FCAJ_WORKSHOP_SUMMARY.md) |
 
 ### 🔗 Tài nguyên Hạ tầng, Chi phí & Demo
@@ -123,11 +124,11 @@ GoldPulse/
 │       ├── lib/
 │       │   ├── prediction/          # Module AI Prediction độc lập (model.ts, explainer.ts, service.ts, index.ts)
 │       │   └── ...                  # auth, google-oauth, password-reset, alert-engine, daily-digest-service, email-service, telegram-service, portfolio-math, realtime-service, chat-service, rate-limit, redis-rest, ...
-│       └── tests/                   # 35 test suites (226 tests, Vitest)
+│       └── tests/                   # 44 test suites (262 tests, Vitest — gồm AWS Lambda & IaC tests)
 ├── packages/
 │   ├── types/                       # Shared DTOs & Adapter Interfaces
-│   ├── database/                    # Prisma schema (10 models — SQLite & PostgreSQL), Client singleton, Seed script (7 tests)
-│   └── crawler/                     # Gold (SJC, DOJI, PNJ, BTMC), Coffee (Giacaphe, TinTayNguyen, World) & News (SBV, CafeF, Coffee) Crawler Services & Adapters (23 tests)
+│   ├── database/                    # Prisma schema (10 models — SQLite & PostgreSQL), Client singleton, Seed script (9 tests)
+│   └── crawler/                     # Gold (SJC, DOJI, PNJ, BTMC), Coffee (Giacaphe, TinTayNguyen, World) & News (SBV, CafeF, Coffee) Crawler Services & Adapters (24 tests)
 ├── infrastructure/                  # AWS CloudFormation (4 stacks), Lambda Cron Trigger, Nginx SSE & Clean-up scripts
 ├── docs/
 │   ├── architecture/                # Proposal & Solution Architecture (vi/en)
@@ -135,11 +136,12 @@ GoldPulse/
 │   ├── cost/                        # AWS Cost Estimation & Optimization (vi/en)
 │   ├── testing/                     # Testing, Validation & Observability (vi/en)
 │   ├── cleanup/                     # AWS Resource Clean-up Guide (vi/en)
+│   ├── summary/                     # FCAJ Workshop Group Summary (FCAJ_WORKSHOP_SUMMARY.md)
 │   ├── PRODUCT_DESIGN.md
 │   └── TECHNICAL_SPECIFICATION.md
 ├── demo/                            # Video Demo (Google Drive) & Kịch bản quay Demo AWS Workshop
 ├── screenshots/                     # Ảnh minh chứng AWS Console, CloudWatch/SNS & Pricing Calculator
-├── vercel.json                      # Cấu hình 5 Cron Jobs định kỳ
+├── vercel.json                      # Cấu hình 6 Cron Jobs định kỳ (ánh xạ sang EventBridge Scheduler + Lambda trên AWS)
 ├── Dockerfile                       # Multi-stage Next.js standalone container
 └── package.json                     # Workspaces configuration
 ```
@@ -188,7 +190,7 @@ Mở trình duyệt tại:
 # Kiểm tra ESLint (ESLint CLI)
 npm run lint
 
-# Chạy toàn bộ test suites trong toàn bộ Monorepo (apps/web: 35 suites / 226 tests + database + crawler)
+# Chạy toàn bộ test suites trong toàn bộ Monorepo (49 files / 295 tests: apps/web 262 + crawler 24 + database 9)
 npm test
 
 # Build production toàn bộ workspace
@@ -202,7 +204,7 @@ npm run build
 Khuyến nghị triển khai bằng [Dockerfile](Dockerfile) trên **VPS đặt tại Việt Nam/Singapore** hoặc **PaaS Container (Railway / Fly.io / Render)** kết nối **PostgreSQL** (Supabase / Neon / Postgres riêng) vì:
 - Crawler gọi trực tiếp tới `sjc.com.vn`, `giavang.doji.vn`, `giavang.pnj.com.vn`, `api.btmc.vn`, `sbv.gov.vn`, `cafef.vn`, `giacaphe.com` — server gần Việt Nam ổn định và ít bị WAF chặn hơn.
 - Tiến trình Node.js chạy liên tục (`node apps/web/server.js`) giúp Event Bus SSE trong bộ nhớ đẩy giá tức thời, không bị giới hạn timeout serverless đối với AI Chat (`GEMINI_TIMEOUT_MS = 15_000`, Streaming SSE) hay cron tổng hợp.
-- Chủ động chạy đủ 5 cron job qua `crontab` / scheduler mà không phụ thuộc giới hạn gói miễn phí.
+- Chủ động chạy đủ 6 cron job qua **AWS EventBridge Scheduler + Lambda** (hoặc `crontab` / scheduler) mà không phụ thuộc giới hạn gói miễn phí.
 
 ```bash
 # 1. Build image Production cho PostgreSQL
@@ -240,7 +242,7 @@ docker run -d --name goldpulse -p 3000:3000 --restart unless-stopped \
    - Khuyến nghị thêm **Upstash Redis REST** (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) để đồng bộ Rate Limiting và cache giá thế giới giữa các serverless instance.
    - Tùy chọn: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `SMTP_*`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `GEMINI_API_KEY`, `SSE_MAX_LIFETIME_MS`.
 3. **Lưu ý Cron Jobs (`vercel.json`)**:
-   - `vercel.json` định nghĩa 5 cron (`/api/cron/crawl`, `/api/cron/crawl-coffee`, `/api/cron/crawl-news`, `/api/cron/daily-digest?session=MORNING|EVENING`).
+   - `vercel.json` định nghĩa 6 cron (`/api/cron/crawl`, `/api/cron/crawl-coffee`, `/api/cron/crawl-news`, `/api/cron/daily-digest?session=MORNING|EVENING`, `/api/cron/retention`).
    - Gói **Vercel Hobby** giới hạn tần suất/số lượng cron (không hỗ trợ chạy theo giờ như cấu hình mặc định); nếu dùng Vercel Hobby, hãy bỏ lịch dày đặc trong `vercel.json` và dùng scheduler ngoài (GitHub Actions `schedule` hoặc `cron-job.org`) gọi HTTP kèm header `Authorization: Bearer <CRON_SECRET>`, hoặc nâng cấp Vercel Pro.
 4. **Giám sát**: Dùng `GET /api/health` để kiểm tra trạng thái DB, độ trễ và số client SSE. Xem chi tiết kiến trúc triển khai và vận hành tại [docs/TECHNICAL_SPECIFICATION.md](docs/TECHNICAL_SPECIFICATION.md) (Mục 10) và [docs/PRODUCT_DESIGN.md](docs/PRODUCT_DESIGN.md).
 
