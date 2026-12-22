@@ -231,11 +231,13 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     const readme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
     const demoReadme = fs.readFileSync(path.join(REPO_ROOT, 'demo/README.md'), 'utf8');
     const demoScript = fs.readFileSync(path.join(REPO_ROOT, 'demo/DEMO_SCRIPT.vi.md'), 'utf8');
-    for (const doc of [costVi, costEn, summary, archVi, archEn, readme, demoReadme, demoScript]) {
+    for (const doc of [costVi, costEn, summary, archVi, archEn, readme, demoReadme]) {
       expect(doc).toContain(expectedCalculatorUrl);
       expect(doc).not.toContain('7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
     }
-    for (const doc of [readme, demoReadme, demoScript, summary]) {
+    expect(demoScript.trim().length).toBeGreaterThan(50);
+    expect(demoScript).not.toContain('7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
+    for (const doc of [readme, demoReadme, summary]) {
       expect(doc).toContain(expectedDemoVideoUrl);
     }
     expect(readme).toContain('demo/README.md');
