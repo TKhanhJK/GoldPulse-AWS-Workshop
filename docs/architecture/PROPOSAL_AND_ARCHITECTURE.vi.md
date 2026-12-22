@@ -164,7 +164,7 @@
 |---|---|---|
 | **Tuần 1** | Khảo sát kiến trúc ứng dụng; tối ưu `Dockerfile` (`public/`, `HEALTHCHECK`, PostgreSQL schema); thêm biến môi trường HTTP/HTTPS linh hoạt; viết hàm Lambda Cron Trigger & unit tests. | `Dockerfile`, `infrastructure/lambda/cron-trigger/`, `aws-lambda-cron.test.ts` |
 | **Tuần 2** | Thiết kế & triển khai 4 CloudFormation Stacks (`01-network` → `04-scheduler`) lên `ap-southeast-1`; cấu hình 9 SSM Parameters; đồng bộ Prisma schema lên Private RDS; kiểm thử end-to-end. | `infrastructure/cloudformation/01..04*.yaml`, `goldpulse.conf`, Production Live URL |
-| **Tuần 3** | Thu thập ảnh minh chứng AWS Console (Bước 1–7); chạy Failure Injection kiểm chứng CloudWatch Logs Insights, Alarm History & SNS Email; lập AWS Pricing Calculator & tự vẽ sơ đồ draw.io; quay Video Demo. | `screenshots/*`, `aws-pricing-calculator.jpg`, `architecture-diagram.jpg`, `demo/DEMO_SCRIPT.vi.md` |
+| **Tuần 3** | Thu thập ảnh minh chứng AWS Console (Bước 1–7); chạy Failure Injection kiểm chứng CloudWatch Logs Insights, Alarm History & SNS Email; lập AWS Pricing Calculator & tự vẽ sơ đồ draw.io; quay Video Demo. | `screenshots/*`, `aws-pricing-calculator.jpg`, `architecture-diagram.jpg`, `demo/README.md`, `demo/DEMO_SCRIPT.vi.md` |
 | **Tuần 4** | Hoàn thiện trọn bộ tài liệu Workshop song ngữ (`vi`/`en`), file Summary nộp FCAJ, chạy kiểm thử tự động CI và chạy kịch bản Clean-up xác minh 0 chi phí. | `docs/**/*.md`, `docs/summary/FCAJ_WORKSHOP_SUMMARY.md`, `cleanup-aws.sh` |
 
 ### 7.2. Ma trận Rủi ro & Phương án Giảm thiểu (Risk Management)

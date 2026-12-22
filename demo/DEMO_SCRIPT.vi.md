@@ -98,4 +98,4 @@ Mở sẵn trình duyệt (khuyến nghị phóng to `110%`, tắt thanh bookmar
 ## Mẹo quay video đẹp & ít phải quay lại
 - **Công cụ quay miễn phí tốt nhất trên Windows**: **OBS Studio** hoặc **Xbox Game Bar (`Win + Alt + R`)** hoặc **Clipchamp**, quay độ phân giải **1080p (1920×1080)**, 30fps.
 - **Mẹo chia đoạn**: Nếu sợ vấp lời, có thể quay liền mạch rồi cắt ghép nhẹ bằng Clipchamp (có sẵn trên Windows) hoặc quay 1 lèo theo đúng 7 tab đã mở sẵn.
-- **Lưu link nộp bài**: Sau khi upload YouTube (chế độ **Không công khai / Unlisted**) hoặc Google Drive (chế độ **Ai có liên kết đều xem được**), gửi link để gắn vào `demo/README.md` và `README.md`.
+- **Link Video Demo đã nộp**: [Xem Video Demo trên Google Drive](https://drive.google.com/file/d/1CeLKEYnoqMYVeH1RjeORmffro1xcE315/view?usp=sharing) *(đã gắn đồng bộ trong [demo/README.md](README.md), [README.md](../README.md) và [FCAJ_WORKSHOP_SUMMARY.md](../docs/summary/FCAJ_WORKSHOP_SUMMARY.md))*.

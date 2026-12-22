@@ -128,7 +128,9 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
 
     const markdownFilesToAudit = [
       'README.md',
+      'demo/README.md',
       'demo/DEMO_SCRIPT.vi.md',
+      'docs/summary/FCAJ_WORKSHOP_SUMMARY.md',
       'docs/architecture/PROPOSAL_AND_ARCHITECTURE.vi.md',
       'docs/architecture/PROPOSAL_AND_ARCHITECTURE.en.md',
       'docs/labs/STEP_BY_STEP_LAB_GUIDE.vi.md',
@@ -224,12 +226,21 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     // Cost Governance (AWS Budgets, Scenarios, Pricing Calculator public link)
     const expectedCalculatorUrl =
       'https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb';
+    const expectedDemoVideoUrl =
+      'https://drive.google.com/file/d/1CeLKEYnoqMYVeH1RjeORmffro1xcE315/view?usp=sharing';
     const readme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+    const demoReadme = fs.readFileSync(path.join(REPO_ROOT, 'demo/README.md'), 'utf8');
     const demoScript = fs.readFileSync(path.join(REPO_ROOT, 'demo/DEMO_SCRIPT.vi.md'), 'utf8');
-    for (const doc of [costVi, costEn, summary, archVi, archEn, readme, demoScript]) {
+    for (const doc of [costVi, costEn, summary, archVi, archEn, readme, demoReadme, demoScript]) {
       expect(doc).toContain(expectedCalculatorUrl);
       expect(doc).not.toContain('7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
     }
+    for (const doc of [readme, demoReadme, demoScript, summary]) {
+      expect(doc).toContain(expectedDemoVideoUrl);
+    }
+    expect(readme).toContain('demo/README.md');
+    expect(readme).not.toContain('sau khi hoàn tất ghi hình');
+    expect(summary).not.toContain('Gắn link Live Demo');
     for (const doc of [costVi, costEn, summary]) {
       expect(doc).toContain('37.27');
       expect(doc).toContain('AWS Budgets');

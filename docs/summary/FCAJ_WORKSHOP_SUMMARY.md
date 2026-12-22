@@ -15,7 +15,7 @@
 | **Infrastructure as Code (IaC)** | **4 AWS CloudFormation Stacks** phân tầng (`01-network` → `02-data` → `03-compute` → `04-scheduler`), tái lập 100% |
 | **Sơ đồ Kiến trúc & File `.xml`** | Tự thiết kế bằng draw.io (bộ AWS4 Icons chính thức): [screenshots/architecture-diagram.jpg](../../screenshots/architecture-diagram.jpg) *(Nộp kèm file `.xml` xuất trực tiếp từ bản draw.io tự vẽ trên FCAJ Submission)* |
 | **Dự toán Chi phí (Public Estimate)** | **[AWS Pricing Calculator — \$37.27/tháng On-Demand (\$447.24/năm, trả trước \$0.00)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)** · Free Tier: **~\$0.00 – \$3.65/tháng** · Giảm **~70.4%** so với kiến trúc phổ thông ALB + NAT Gateway |
-| **Demo & Minh chứng Sản phẩm** | Kịch bản demo 5–6 phút: [demo/DEMO_SCRIPT.vi.md](../../demo/DEMO_SCRIPT.vi.md) · 17 ảnh minh chứng (15 ảnh AWS Console + sơ đồ kiến trúc + Pricing Calculator) tại [screenshots/](../../screenshots/) *(Gắn link Live Demo / Video YouTube Unlisted khi nộp)* |
+| **Demo & Minh chứng Sản phẩm** | **[Video Demo sản phẩm (Google Drive)](https://drive.google.com/file/d/1CeLKEYnoqMYVeH1RjeORmffro1xcE315/view?usp=sharing)** · [demo/README.md](../../demo/README.md) · [demo/DEMO_SCRIPT.vi.md](../../demo/DEMO_SCRIPT.vi.md) · 17 ảnh minh chứng (15 ảnh AWS Console + sơ đồ kiến trúc + Pricing Calculator) tại [screenshots/](../../screenshots/) |
 
 ---
 
@@ -113,4 +113,4 @@
 ### Checklist Tự rà soát Barem 4.5 Điểm FCAJ
 - [x] **Architecture / Production (3.0đ)**: Sơ đồ tự vẽ đúng AWS Icons + 10 flows khớp 100% Production; đầy đủ bảng Service Selection Rationale & 5 trụ cột Well-Architected + Sustainability checklist.
 - [x] **Workshop / Trình bày (1.0đ)**: Đầy đủ song ngữ `VI / EN`, Step-by-step tái lập bằng 4 CloudFormation Stacks, 15 ảnh AWS Console + sơ đồ + Pricing Calculator, Testing & CloudWatch/SNS Alert, **Cost Estimation bằng AWS Pricing Calculator**, và Clean-up triệt để.
-- [x] **Demo (0.5đ)**: Sản phẩm chạy thực tế trên AWS EC2 + RDS Private, kèm kịch bản demo 5–6 phút (`demo/DEMO_SCRIPT.vi.md`).
+- [x] **Demo (0.5đ)**: Sản phẩm chạy thực tế trên AWS EC2 + RDS Private, kèm **[Video Demo (Google Drive)](https://drive.google.com/file/d/1CeLKEYnoqMYVeH1RjeORmffro1xcE315/view?usp=sharing)** và kịch bản chi tiết ([demo/README.md](../../demo/README.md), [demo/DEMO_SCRIPT.vi.md](../../demo/DEMO_SCRIPT.vi.md)).

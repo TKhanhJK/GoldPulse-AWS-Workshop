@@ -161,7 +161,7 @@
 |---|---|---|
 | **Week 1** | Audit codebase; adapt `Dockerfile` (`public/`, `HEALTHCHECK`, PostgreSQL schema); add HTTP/HTTPS runtime toggles; implement Lambda Cron Trigger & unit tests. | `Dockerfile`, `infrastructure/lambda/cron-trigger/`, `aws-lambda-cron.test.ts` |
 | **Week 2** | Author & deploy 4 CloudFormation Stacks (`01-network` → `04-scheduler`) in `ap-southeast-1`; configure 9 SSM Parameters; push Prisma schema to Private RDS; run E2E validation. | `infrastructure/cloudformation/01..04*.yaml`, `goldpulse.conf`, Live AWS URL |
-| **Week 3** | Capture AWS Console evidence screenshots (Steps 1–7); execute failure-injection tests for CloudWatch Logs Insights, Alarm History & SNS Email; complete Pricing Calculator & self-drawn diagram; record Demo video. | `screenshots/*`, `aws-pricing-calculator.jpg`, `architecture-diagram.jpg`, `demo/DEMO_SCRIPT.vi.md` |
+| **Week 3** | Capture AWS Console evidence screenshots (Steps 1–7); execute failure-injection tests for CloudWatch Logs Insights, Alarm History & SNS Email; complete Pricing Calculator & self-drawn diagram; record Demo video. | `screenshots/*`, `aws-pricing-calculator.jpg`, `architecture-diagram.jpg`, `demo/README.md`, `demo/DEMO_SCRIPT.vi.md` |
 | **Week 4** | Finalize bilingual (`vi`/`en`) Workshop documentation and FCAJ Submission Summary; pass all CI/Vitest checks; verify full Clean-up script (`$0` lingering cost). | `docs/**/*.md`, `docs/summary/FCAJ_WORKSHOP_SUMMARY.md`, `cleanup-aws.sh` |
 
 ### 7.2. Risk Mitigation Matrix

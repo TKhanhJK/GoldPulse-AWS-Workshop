@@ -29,7 +29,7 @@ Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End
 - **Infrastructure as Code (4 CloudFormation Stacks)**: [01-network-security.yaml](infrastructure/cloudformation/01-network-security.yaml) · [02-database-ecr.yaml](infrastructure/cloudformation/02-database-ecr.yaml) · [03-compute-ec2.yaml](infrastructure/cloudformation/03-compute-ec2.yaml) · [04-scheduler-observability.yaml](infrastructure/cloudformation/04-scheduler-observability.yaml)
 - **Serverless Cron & Automation Scripts**: [Lambda Cron Trigger](infrastructure/lambda/cron-trigger/index.mjs) · [Nginx SSE Proxy](infrastructure/nginx/goldpulse.conf) · [deploy-ecr.sh](infrastructure/scripts/deploy-ecr.sh) · [cleanup-aws.sh](infrastructure/scripts/cleanup-aws.sh)
 - **AWS Pricing Calculator (Public Share)**: [GoldPulse AWS Workshop — `$37.27/tháng` On-Demand (~`$0.00–$3.65/tháng` Free Tier)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)
-- **Kịch bản & Video Demo**: [demo/DEMO_SCRIPT.vi.md](demo/DEMO_SCRIPT.vi.md) *(Link Video Demo sẽ được cập nhật tại `demo/README.md` sau khi hoàn tất ghi hình)*
+- **Video Demo & Kịch bản**: **[Xem Video Demo (Google Drive)](https://drive.google.com/file/d/1CeLKEYnoqMYVeH1RjeORmffro1xcE315/view?usp=sharing)** · [demo/README.md](demo/README.md) · [demo/DEMO_SCRIPT.vi.md](demo/DEMO_SCRIPT.vi.md)
 - **Ảnh minh chứng AWS Console & Sơ đồ**: Thư mục [screenshots/](screenshots/) *(gồm sơ đồ kiến trúc, Bước 1–7, CloudWatch Logs Insights, Alarm History, SNS Email và AWS Pricing Calculator)*
 
 ![GoldPulse AWS Production Architecture (ap-southeast-1)](screenshots/architecture-diagram.jpg)
@@ -137,7 +137,7 @@ GoldPulse/
 │   ├── cleanup/                     # AWS Resource Clean-up Guide (vi/en)
 │   ├── PRODUCT_DESIGN.md
 │   └── TECHNICAL_SPECIFICATION.md
-├── demo/                            # Kịch bản quay video Demo AWS Workshop
+├── demo/                            # Video Demo (Google Drive) & Kịch bản quay Demo AWS Workshop
 ├── screenshots/                     # Ảnh minh chứng AWS Console, CloudWatch/SNS & Pricing Calculator
 ├── vercel.json                      # Cấu hình 5 Cron Jobs định kỳ
 ├── Dockerfile                       # Multi-stage Next.js standalone container
