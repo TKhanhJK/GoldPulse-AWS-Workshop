@@ -12,7 +12,7 @@ Mở sẵn trình duyệt (khuyến nghị phóng to `110%`, tắt thanh bookmar
 3. **Tab 3**: AWS Console → **VPC → `goldpulse-prod-vpc` → Resource map** (mở sẵn thêm 1 tab nhỏ Security Groups & RDS `Publicly accessible: No` hoặc SSM Parameter Store).
 4. **Tab 4**: AWS Console → **EventBridge → Schedules** (6 lịch `Enabled`) + **CloudWatch → Alarms** (tab History của `goldpulse-prod-lambda-cron-errors` & Logs Insights).
 5. **Tab 5**: **GoldPulse Live trên AWS**: `http://18.139.166.221` *(mở sẵn ở trạng thái chưa đăng nhập để lát demo đăng nhập User & Admin)*.
-6. **Tab 6**: **AWS Pricing Calculator** (`https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4`).
+6. **Tab 6**: **AWS Pricing Calculator** (`https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb`).
 7. **Tab 7**: **Gmail** mở sẵn email cảnh báo `ALARM: "goldpulse-prod-lambda-cron-errors"`.
 
 **Thông tin đăng nhập dùng trong lúc quay**:

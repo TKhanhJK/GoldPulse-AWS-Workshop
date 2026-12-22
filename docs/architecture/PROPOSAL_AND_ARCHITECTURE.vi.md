@@ -141,7 +141,7 @@
 
 ## 6. Tóm tắt Dự toán Ngân sách & Chi phí (Cost Estimation Summary)
 
-> **Link công khai AWS Pricing Calculator (`ap-southeast-1`)**: [GoldPulse AWS Workshop — \$37.27/tháng On-Demand (\$447.24/năm, trả trước \$0.00)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)  
+> **Link công khai AWS Pricing Calculator (`ap-southeast-1`)**: [GoldPulse AWS Workshop — \$37.27/tháng On-Demand (\$447.24/năm, trả trước \$0.00)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)  
 > Xem bảng chi tiết từng dịch vụ, kịch bản tải, so sánh Trước/Sau tối ưu (~70.4%) và thiết lập AWS Budgets tại: **[COST_ESTIMATION_AND_OPTIMIZATION.vi.md](../cost/COST_ESTIMATION_AND_OPTIMIZATION.vi.md)**.
 
 | Nhóm Dịch vụ AWS | Dịch vụ & Cấu hình (`ap-southeast-1`) | On-Demand (USD/tháng) | Free Tier (12 tháng đầu) |

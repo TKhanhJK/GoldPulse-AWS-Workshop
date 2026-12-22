@@ -138,7 +138,7 @@
 
 ## 6. Cost Estimation Summary
 
-> **Public AWS Pricing Calculator Estimate (`ap-southeast-1`)**: [GoldPulse AWS Workshop — \$37.27/month On-Demand (\$447.24/year, \$0.00 upfront)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)  
+> **Public AWS Pricing Calculator Estimate (`ap-southeast-1`)**: [GoldPulse AWS Workshop — \$37.27/month On-Demand (\$447.24/year, \$0.00 upfront)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)  
 > See full per-service breakdown, workload scenarios, ~70.4% Before/After comparison, and AWS Budgets governance in **[COST_ESTIMATION_AND_OPTIMIZATION.en.md](../cost/COST_ESTIMATION_AND_OPTIMIZATION.en.md)**.
 
 | Service Group | Deployed AWS Configuration (`ap-southeast-1`) | On-Demand (USD/mo) | Free Tier (First 12 Mo) |

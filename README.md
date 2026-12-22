@@ -28,7 +28,7 @@ Nhánh `aws-workshop` đóng gói toàn bộ hạ tầng **Production End-to-End
 ### 🔗 Tài nguyên Hạ tầng, Chi phí & Demo
 - **Infrastructure as Code (4 CloudFormation Stacks)**: [01-network-security.yaml](infrastructure/cloudformation/01-network-security.yaml) · [02-database-ecr.yaml](infrastructure/cloudformation/02-database-ecr.yaml) · [03-compute-ec2.yaml](infrastructure/cloudformation/03-compute-ec2.yaml) · [04-scheduler-observability.yaml](infrastructure/cloudformation/04-scheduler-observability.yaml)
 - **Serverless Cron & Automation Scripts**: [Lambda Cron Trigger](infrastructure/lambda/cron-trigger/index.mjs) · [Nginx SSE Proxy](infrastructure/nginx/goldpulse.conf) · [deploy-ecr.sh](infrastructure/scripts/deploy-ecr.sh) · [cleanup-aws.sh](infrastructure/scripts/cleanup-aws.sh)
-- **AWS Pricing Calculator (Public Share)**: [GoldPulse AWS Workshop — `$37.27/tháng` On-Demand (~`$0.00–$3.65/tháng` Free Tier)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)
+- **AWS Pricing Calculator (Public Share)**: [GoldPulse AWS Workshop — `$37.27/tháng` On-Demand (~`$0.00–$3.65/tháng` Free Tier)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)
 - **Kịch bản & Video Demo**: [demo/DEMO_SCRIPT.vi.md](demo/DEMO_SCRIPT.vi.md) *(Link Video Demo sẽ được cập nhật tại `demo/README.md` sau khi hoàn tất ghi hình)*
 - **Ảnh minh chứng AWS Console & Sơ đồ**: Thư mục [screenshots/](screenshots/) *(gồm sơ đồ kiến trúc, Bước 1–7, CloudWatch Logs Insights, Alarm History, SNS Email và AWS Pricing Calculator)*
 

@@ -14,7 +14,7 @@
 | **Số dịch vụ AWS tích hợp** | **10 dịch vụ cốt lõi + AWS IAM** *(11 khối dịch vụ trên sơ đồ)*: Amazon VPC, Amazon EC2 (Elastic IP), Amazon ECR, Amazon RDS for PostgreSQL 16.16, AWS Lambda, Amazon EventBridge Scheduler, Amazon SQS (DLQ), AWS Systems Manager (Parameter Store & Session Manager), Amazon CloudWatch, Amazon SNS, AWS IAM |
 | **Infrastructure as Code (IaC)** | **4 AWS CloudFormation Stacks** phân tầng (`01-network` → `02-data` → `03-compute` → `04-scheduler`), tái lập 100% |
 | **Sơ đồ Kiến trúc & File `.xml`** | Tự thiết kế bằng draw.io (bộ AWS4 Icons chính thức): [screenshots/architecture-diagram.jpg](../../screenshots/architecture-diagram.jpg) *(Nộp kèm file `.xml` xuất trực tiếp từ bản draw.io tự vẽ trên FCAJ Submission)* |
-| **Dự toán Chi phí (Public Estimate)** | **[AWS Pricing Calculator — \$37.27/tháng On-Demand (\$447.24/năm, trả trước \$0.00)](https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4)** · Free Tier: **~\$0.00 – \$3.65/tháng** · Giảm **~70.4%** so với kiến trúc phổ thông ALB + NAT Gateway |
+| **Dự toán Chi phí (Public Estimate)** | **[AWS Pricing Calculator — \$37.27/tháng On-Demand (\$447.24/năm, trả trước \$0.00)](https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb)** · Free Tier: **~\$0.00 – \$3.65/tháng** · Giảm **~70.4%** so với kiến trúc phổ thông ALB + NAT Gateway |
 | **Demo & Minh chứng Sản phẩm** | Kịch bản demo 5–6 phút: [demo/DEMO_SCRIPT.vi.md](../../demo/DEMO_SCRIPT.vi.md) · 17 ảnh minh chứng (15 ảnh AWS Console + sơ đồ kiến trúc + Pricing Calculator) tại [screenshots/](../../screenshots/) *(Gắn link Live Demo / Video YouTube Unlisted khi nộp)* |
 
 ---

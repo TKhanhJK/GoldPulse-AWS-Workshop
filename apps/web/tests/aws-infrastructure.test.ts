@@ -222,8 +222,15 @@ describe('AWS Workshop Infrastructure (CloudFormation & Nginx) Consistency Tests
     expect(archEn).toContain('37.27');
 
     // Cost Governance (AWS Budgets, Scenarios, Pricing Calculator public link)
+    const expectedCalculatorUrl =
+      'https://calculator.aws/#/estimate?id=b924b1bc6c5d9fd45d6cd434011f56df9a455ddb';
+    const readme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+    const demoScript = fs.readFileSync(path.join(REPO_ROOT, 'demo/DEMO_SCRIPT.vi.md'), 'utf8');
+    for (const doc of [costVi, costEn, summary, archVi, archEn, readme, demoScript]) {
+      expect(doc).toContain(expectedCalculatorUrl);
+      expect(doc).not.toContain('7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
+    }
     for (const doc of [costVi, costEn, summary]) {
-      expect(doc).toContain('https://calculator.aws/#/estimate?id=7c9bd995ef0e4be2df32c9eb55df70c18787b7d4');
       expect(doc).toContain('37.27');
       expect(doc).toContain('AWS Budgets');
     }
